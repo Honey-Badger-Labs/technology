@@ -7,3 +7,4 @@
 - Sound: modulate amplitude only, never filter frequencies at audio rate; schedule notes ahead of the audio clock.
 - To look at a stage: open `index.html?time=7#<id>` in headless Chrome (`?time` freezes the animation clock).
 - Do not add Claude session links (`Claude-Session:` lines) to commit messages or PRs. Owner's request.
+- Also published as a claude.ai artifact (https://claude.ai/artifact/J9KmiE8LSJQQdUqoWMnJ7t). Republish `index.html` after changes. It is private (owner only).
