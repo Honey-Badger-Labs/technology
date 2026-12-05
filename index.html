@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technology Through the Ages</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23040908%27/%3E%3Crect x=%279%27 y=%279%27 width=%2714%27 height=%2714%27 fill=%27none%27 stroke=%27%236fe0b0%27 stroke-width=%272%27/%3E%3Cpath d=%27M13 5v4M19 5v4M13 23v4M19 23v4M5 13h4M5 19h4M23 13h4M23 19h4%27 stroke=%27%23dbe6e0%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE   curious and candid: a companion volume to Astronomy, Religion and Engineering
+   IDEA    a phosphor field that becomes each age's tool for making, counting, remembering and sending, ending with the machine that drew it
+   PICTURE every stage is the tool itself (flake, fire, tally, tablet, letter, gear, type, pendulum, card, tape, chip, network, helix)
+   COLOUR  terminal night #040908, phosphor green; chips: cyan for found, amber for recorded, violet for debated, gold for measured, rose for made with AI
+   TYPE    Cormorant Garamond for titles and narration, IBM Plex Mono for the readouts
+   LAYOUT  as Astronomy: picture fills the screen, clock top left (fastest message, memory), story at the bottom, cast list from the right. Dark by choice */
+:root{color-scheme:dark;--void:#040908;--ink:#ece8df;--dim:#9693a6;--faint:#6f6c80;--line:rgba(236,232,223,.16);--gold:#6fe0b0;
+--display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--mono);font-size:12px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.shade{text-shadow:0 0 2px rgba(4,9,8,.95),0 0 8px rgba(4,9,8,.85),0 1px 20px rgba(4,9,8,.7)}
+.mark{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--dim);pointer-events:none;z-index:2}
+.mark b{color:var(--ink);font-weight:500;font-family:var(--display);font-style:italic;font-size:17px;line-height:1}
+.mark::before{content:"";position:fixed;left:0;top:0;width:100%;height:190px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 560px 190px at 0 0,rgba(4,9,8,.82) 0%,rgba(4,9,8,.6) 40%,rgba(4,9,8,.25) 72%,rgba(4,9,8,0) 100%)}
+.clock{position:fixed;top:40px;left:16px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:2;max-width:min(520px,70vw)}
+#yr{font-size:15px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.clock .k{color:var(--faint)}
+#ctr,#sz{font-size:11.5px;color:var(--ink);opacity:.88}
+.hud{position:fixed;left:0;right:0;bottom:0;padding:90px 16px 16px;z-index:3;background:linear-gradient(to top,rgba(4,9,8,.96) 0%,rgba(4,9,8,.9) 30%,rgba(4,9,8,.7) 58%,rgba(4,9,8,.3) 82%,rgba(4,9,8,0) 100%)}
+.inner{width:100%;max-width:1020px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.read{display:flex;flex-direction:column;gap:6px;transition:opacity .7s ease,filter .7s ease,transform .9s cubic-bezier(.16,1,.3,1);text-shadow:0 0 2px rgba(4,9,8,.95),0 0 10px rgba(4,9,8,.9)}
+.read.out{opacity:0;filter:blur(8px);transform:translateY(.5em)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(28px,4.6vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.chip{border:1px solid currentColor;border-radius:2px;padding:2px 8px;font-size:11px;white-space:nowrap}
+.meta{color:var(--dim);font-size:12px}
+.meta span{color:var(--ink)}
+.note{margin:0;max-width:78ch;font-family:var(--display);font-size:18.5px;line-height:1.42;color:#dbe6e0;text-wrap:pretty}
+.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 24px;margin-top:4px}
+.details h2{margin:0 0 2px;font:500 11px/1.4 var(--mono);color:var(--gold)}
+.details p{margin:0;color:var(--dim);font-size:11.5px}
+.drawn{margin:0;color:var(--faint);font-size:11px;font-style:italic}
+.drawn:empty{display:none}
+.ctl{display:flex;align-items:center;gap:10px}
+button{font:inherit;color:var(--ink);background:rgba(4,9,8,.4);border:1px solid var(--line);border-radius:2px;padding:0 12px;height:40px;min-width:64px;cursor:pointer;font-size:11px}
+button:hover{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.track{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);margin-top:-9px;box-shadow:0 0 18px rgba(111,224,176,.7)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--gold);box-shadow:0 0 18px rgba(111,224,176,.7)}
+.ticks{position:relative;height:18px;font-size:10.5px;color:var(--dim)}
+.ticks i{position:absolute;top:0;font-style:normal;cursor:pointer;white-space:nowrap;transform:translateX(-9px);padding:0 2px}
+.ticks i:hover,.ticks i.on{color:var(--gold)}
+#cast{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:5;background:rgba(4,9,8,.96);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;backdrop-filter:blur(8px)}
+#cast.open{transform:none}
+#cast header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 8px}
+#cast h2{margin:0;font:italic 500 28px/1 var(--display)}
+#cast .list{overflow:auto;padding:0 16px 24px}
+#cast h3{margin:18px 0 6px;font:500 11px var(--mono);color:var(--gold)}
+#cast a{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:2px 10px;padding:8px 6px;color:var(--ink);text-decoration:none;border-radius:2px}
+#cast a:hover,#cast a.on{background:rgba(111,224,176,.1)}
+#cast a .y{color:var(--faint);font-variant-numeric:tabular-nums;grid-row:span 2}
+#cast a .t{font:italic 500 18px/1.1 var(--display)}
+#cast a .w{color:var(--dim);font-size:11px}
+#info{display:none}
+@media (min-width:1100px) and (min-height:760px){
+  .hud{background:linear-gradient(to right,rgba(4,9,8,.92) 0%,rgba(4,9,8,.8) 36%,rgba(4,9,8,.2) 54%,rgba(4,9,8,0) 62%),linear-gradient(to top,rgba(4,9,8,.85) 0,rgba(4,9,8,0) 90px);-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent)}
+  .inner{max-width:none}
+  .read{max-width:min(48vw,660px)}
+  .details{grid-template-columns:1fr;gap:8px}
+}
+.ticks i.hide{visibility:hidden}
+@media (max-width:900px){.details{grid-template-columns:1fr;gap:6px}.note{font-size:17px}}
+@media (max-width:600px){
+  #info{display:inline-block}
+  .read:not(.open) .note,.read:not(.open) .details,.read:not(.open) .drawn{display:none}
+  .read.open{max-height:52vh;overflow:auto}
+  h1{font-size:27px}
+  button{min-width:50px;padding:0 8px}
+  .ctl{gap:6px;flex-wrap:wrap}
+  .track{order:-1;flex:1 0 100%}
+  .ctl button{flex:1}
+  .hud{padding-top:36px}
+  .clock{top:36px}
+  #ctr{display:none}
+  .ticks{display:none}
+}
+@media (prefers-reduced-motion:reduce){.read{transition:opacity .3s!important;filter:none!important;transform:none!important}#cast{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A phosphor field that becomes each age's tool, from a stone flake to a neural network"></canvas>
+<div class="mark shade"><span><b>Technology Through the Ages</b></span><span id="count"></span></div>
+<div class="clock shade" aria-live="polite">
+  <span id="yr"></span>
+  <span id="ctr"></span>
+  <span id="sz"></span>
+</div>
+
+<div class="hud">
+  <div class="inner">
+    <div class="read" id="read">
+      <div class="row"><h1 id="title"></h1><span class="chip" id="chip"></span></div>
+      <div class="meta row" id="meta"></div>
+      <p class="note" id="note"></p>
+      <div class="details">
+        <div><h2 id="h_who"></h2><p id="who"></p></div>
+        <div><h2 id="h_how"></h2><p id="inst"></p></div>
+        <div><h2 id="h_shift"></h2><p id="shift"></p></div>
+      </div>
+      <p class="drawn" id="drawn"></p>
+    </div>
+    <div class="ctl">
+      <button id="prev" type="button" aria-label="Previous stage" title="Previous (←)">←</button>
+      <button id="play" type="button" title="Play (space)">Play</button>
+      <div class="track">
+        <input id="t" type="range" min="0" max="1" step="1" value="0">
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <button id="next" type="button" aria-label="Next stage" title="Next (→)">→</button>
+      <button id="snd" type="button" aria-pressed="false" title="Sound (M)">Sound</button>
+      <button id="info" type="button" aria-pressed="false">Info</button>
+      <button id="castBtn" type="button" aria-expanded="false" aria-controls="cast">Cast</button>
+    </div>
+  </div>
+</div>
+
+<aside id="cast" aria-label="Everything on the journey">
+  <header><h2>The cast</h2><button id="castX" type="button" aria-label="Close the cast list">Close</button></header>
+  <div class="list" id="castList"></div>
+</aside>
+
+<script>
+{
+"use strict";
+/* ---------- particles ---------- */
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const Q=new URLSearchParams(location.search),FREEZE=Q.has("time")?+Q.get("time"):null;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W=0,H=0,DPR=1,u=1,cx=0,cy=0,tu=1,tcx=0,tcy=0,AX=1.4,AY=1.2;
+const N=innerWidth<600?2600:4600;
+const PX=new Float32Array(N),PY=new Float32Array(N),PB=new Float32Array(N),PS=new Float32Array(N),PC=new Uint8Array(N);
+const A=new Float32Array(N),B=new Float32Array(N),C=new Float32Array(N),D=new Float32Array(N),K=new Float32Array(N);
+for(let i=0;i<N;i++){A[i]=Math.random()*.9998+1e-4;B[i]=Math.random();C[i]=Math.random();D[i]=Math.random();K[i]=.03+.05*Math.random();PX[i]=(Math.random()*2-1)*2;PY[i]=(Math.random()*2-1)*1.5}
+const COLS=["#ece8df","#e8b563","#7fd6ff","#e07bd0","#f2734a","#5b8cff","#6b5fa8","#ff4a3a","#ffe36a","#6fe08a","#9a6bff","#ff9a3c"];
+const SPR=COLS.map(col=>{const s=document.createElement("canvas");s.width=s.height=32;const g=s.getContext("2d");const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,"#fff");gr.addColorStop(.18,col);gr.addColorStop(.45,col+"55");gr.addColorStop(1,col+"00");g.fillStyle=gr;g.fillRect(0,0,32,32);return s});
+const TAU=Math.PI*2,PI=Math.PI,sin=Math.sin,cos=Math.cos,sqrt=Math.sqrt,exp=Math.exp,pow=Math.pow,abs=Math.abs,floor=Math.floor,min=Math.min,max=Math.max;
+const G=(a,b)=>sqrt(-2*Math.log(a))*cos(TAU*b),G2=(a,b)=>sqrt(-2*Math.log(a))*sin(TAU*b);
+const H1=(k,s)=>{const v=sin(k*127.1+s*311.7)*43758.5453;return v-floor(v)};
+const fr=v=>v-floor(v),cl=(v,a,b)=>v<a?a:v>b?b:v;
+let T=0;
+function set(o,x,y,b,c,s){o.x=x;o.y=y;o.b=b;o.c=c;o.s=s===undefined?1:s}
+function blob(o,x,y,r,a,b,br,col,s){set(o,x+G(a,b)*r,y+G2(a,b)*r,br,col,s)}
+function ring(o,x,y,r,a,b,w,br,col,s){const t=a*TAU,rr=r+(b-.5)*w;set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,s)}
+function seg(o,x1,y1,x2,y2,s,br,col,j){set(o,x1+(x2-x1)*s+(j||0),y1+(y2-y1)*s,br,col,.9)}
+function disc(o,x,y,r,a,b,br,col,s){const t=a*TAU,rr=sqrt(b)*r;set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,s)}
+function box(o,x0,y0,x1,y1,a,b,br,col,s){set(o,x0+(x1-x0)*a,y0+(y1-y0)*b,br,col,s)}
+function arc(o,x,y,r,t0,t1,s,br,col,w,j){const t=t0+(t1-t0)*s,rr=r+(w?(j-.5)*w:0);set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,.9)}
+/* a polyline sampled by arc length: mk once, then at(p,s) for s in [0,1] */
+function mk(pts,closed){if(closed)pts=pts.concat([pts[0]]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{p:pts,c:cum,L:cum[cum.length-1]}}
+const AT=[0,0];
+function at(P,s){const d=cl(s,0,1)*P.L,c=P.c;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<d)lo=m;else hi=m}const k=(d-c[lo])/((c[hi]-c[lo])||1),p=P.p;AT[0]=p[lo][0]+(p[hi][0]-p[lo][0])*k;AT[1]=p[lo][1]+(p[hi][1]-p[lo][1])*k;return AT}
+function line(o,P,s,br,col,w,j,sz){const q=at(P,s);set(o,q[0]+(w?(j-.5)*w:0),q[1]+(w?(fr(j*7.3)-.5)*w:0),br,col,sz===undefined?.9:sz)}
+
+const CFG={title:"Technology Through the Ages",range:"Position in the history of technology",fade:"rgba(4,9,8,.34)",
+chips:{found:["Found","#7fd6ff"],recorded:["Recorded","#f2a55c"],debated:["Debated","#b49bff"],measured:["Measured","#e9d36a"],ai:["Made with AI","#e07bd0"]},
+clock:["Fastest message","Memory"],heads:["Who","How it works","What changed"],
+root:[52,58.27,61.74,69.3,77.78],bell:8,cut:800,voice:[[1,.24,"sine"],[1.5,.1,"sine"],[2,.07,"triangle"],[3,.04,"sine"]]};
+const ERAS=[[0,"Hands and fire"],[3,"Marks that last"],[8,"Copies and clocks"],[10,"Signals"],[16,"Computation"],[19,"The network"],[22,"Code for life and mind"]],TICK=["Hands","Marks","Copies","Signals","Computing","Network","Life and mind"];
+const S=[
+{id:"stone",y:"c. 3.3 million years ago",t:"The first edge",chip:"found",meta:"Lomekwi 3, West Turkana, Kenya",c1:"As far as a voice carries",c2:"One brain, and what it can show another",
+note:"By the shore of Lake Turkana, archaeologists found stone flakes struck from cores 3.3 million years ago, before our genus Homo is known to have existed. Someone held a stone, judged its angle, and struck it with another to make an edge sharper than any tooth. For the next three million years, toolmaking was taught hand to hand, by watching. The Oldowan tools of 2.6 million years ago and the finely shaped hand axes that followed were technology long before there were words for it.",
+who:"Unknown hominins, perhaps australopithecines; the Lomekwi tools were published by Sonia Harmand's team in 2015.",how:"Percussion: strike a core at the right angle and a sharp flake breaks off.",shift:"A tool to make other things with: cutting meat, wood and hide.",drawn:"A core with a flake breaking away under the hammerstone."},
+{id:"fire",y:"c. 1 million–400,000 years ago",t:"Fire, kept",chip:"debated",meta:"Wonderwerk Cave, South Africa · Gesher Benot Ya'aqov, Israel",c1:"A shout; perhaps smoke",c2:"Stories told by the fire",
+note:"Burnt bone and plant ash a million years old in Wonderwerk Cave are among the earliest traces of fire in a hominin home; by about 400,000 years ago, hearths are common. When people first controlled fire, and when they could make it rather than only keep it, is debated. Fire cooked food, which made it easier to digest; it kept predators away, gave warmth in the cold and light after dark. The primatologist Richard Wrangham argues that cooking changed our bodies and helped grow our brains.",
+who:"Homo erectus and its descendants.",how:"Keeping embers alive; later, striking flint on pyrite or turning a drill to make fire at will.",shift:"Energy outside the body, and evenings around a hearth.",drawn:"A hearth ringed with stones, sparks rising."},
+{id:"ishango",y:"c. 20,000 years ago",t:"Counting on bone",chip:"debated",meta:"Ishango, Democratic Republic of the Congo",c1:"A runner",c2:"Notches in bone",
+note:"The Ishango bone, a baboon's fibula with a sliver of quartz at one end, carries notches cut in groups along three columns. One column groups 11, 13, 17 and 19; another 11, 21, 19 and 9. Was it a tally, a lunar calendar, an arithmetic game, or just a grip? Some have read prime numbers into it, which most scholars think is going too far. What is clear is that someone made marks in groups, and a mark that stands for a number is the start of keeping track outside the head.",
+who:"People of the upper Semliki valley; found by Jean de Heinzelin in 1950.",how:"Grouped tally marks.",shift:"Memory put into an object.",drawn:"The notches in their recorded groups, laid out in three rows."},
+{id:"writing",y:"c. 3300 BCE",t:"Accounts in clay",chip:"found",meta:"Uruk, Sumer (southern Iraq)",c1:"Runners and messengers",c2:"Clay tablets",
+note:"Writing was not invented for poetry. The oldest tablets from Uruk record barley, beer, sheep and workers' rations: it began as bookkeeping for temples. Signs drawn and then pressed into wet clay with a reed became cuneiform, which over three thousand years wrote twenty languages, law codes and the Epic of Gilgamesh. Egypt developed writing at about the same time, and China and Mesoamerica did so on their own later. Clay lasts: when libraries burned, the tablets were baked hard.",
+who:"Temple scribes of Uruk; the archaeologist Denise Schmandt-Besserat argued that writing grew out of clay counting tokens.",how:"A reed stylus pressed into clay; signs for numbers, things and, later, sounds.",shift:"Words could outlast the speaker and travel without them.",drawn:"A clay tablet with number signs and wedges being pressed in."},
+{id:"alphabet",y:"c. 1850–800 BCE",t:"From an ox to an A",chip:"found",meta:"Serabit el-Khadim, Sinai · Byblos · Greece",c1:"Relay riders",c2:"Ink on papyrus",
+note:"In the turquoise mines of the Sinai, Semitic-speaking workers took a few Egyptian pictures and used each for the first sound of its name: an ox's head, ʾalp, for the sound at the start of ʾalp. Around twenty signs could write a whole language. The Phoenicians carried this alphabet around the Mediterranean; the Greeks added vowels; Rome passed it to us. Turn the letter A upside down and you can still see the horns of the ox.",
+who:"Anonymous workers in the Sinai; Phoenician traders; Greek adapters.",how:"A small set of signs for sounds rather than thousands for words.",shift:"Literacy within reach of more people than scribes.",drawn:"The ox head becoming the Phoenician aleph and then the Greek alpha; shapes simplified."},
+{id:"antikythera",y:"c. 2nd–1st century BCE",t:"A computer from a shipwreck",chip:"found",meta:"Off the island of Antikythera, Greece",c1:"Ships and riders",c2:"Scrolls in libraries",
+note:"In 1901, sponge divers raised corroded lumps of bronze from a Roman-era shipwreck. X-ray scans have since revealed at least thirty interlocking gears. Turn a handle, and the Antikythera mechanism showed the positions of the Sun and Moon, the phase of the Moon, and predicted eclipses years ahead. It is the oldest known geared calculating device. Nothing as complex survives for more than a thousand years after it.",
+who:"Unknown Greek makers; decoded over a century by Derek de Solla Price, Michael Wright, Tony Freeth and others.",how:"Gear trains whose tooth ratios encode astronomical cycles.",shift:"Knowledge built into a machine that calculates.",drawn:"Interlocking gears and a dial; the layout is schematic."},
+{id:"paper",y:"105 CE",t:"Rags into pages",chip:"recorded",meta:"Luoyang, Han China",c1:"Relay riders of the imperial post",c2:"Paper",
+note:"In 105 CE the court official Cai Lun presented the emperor with a writing material made from bark, hemp, old rags and fishing nets, beaten to pulp, spread on a screen and dried. Paper itself is older, but his method made it practical. It was cheaper than silk and lighter than bamboo. Papermaking reached Samarkand by the 8th century, Baghdad soon after, and Europe by the 12th. Almost every later revolution in this story was printed on it.",
+who:"Cai Lun and the papermakers before him; later, the papermakers of Samarkand and Baghdad.",how:"Plant fibres macerated in water, caught on a mould, pressed and dried.",shift:"Writing became cheap.",drawn:"Fibres settling onto a papermaker's mould."},
+{id:"zero",y:"628 CE",t:"Nothing, as a number",chip:"recorded",meta:"Bhillamala, India · Baghdad · Pisa",c1:"Mounted couriers",c2:"Numbers written in place value",
+note:"Indian mathematicians wrote numbers with nine digits and a place value, using a dot or circle for an empty place. In 628 the astronomer Brahmagupta went further and gave rules for calculating with zero itself, and with negative numbers. Through al-Khwarizmi in Baghdad, whose name gives us ‘algorithm’, and Fibonacci's book of 1202, these numerals reached Europe. Without a zero to hold empty places there is no 205 as opposed to 25, and no binary code.",
+who:"Brahmagupta; Muhammad ibn Musa al-Khwarizmi; Leonardo of Pisa (Fibonacci).",how:"Ten symbols whose value depends on position, with zero as a placeholder and a number.",shift:"Calculation on paper by anyone who learned the rules.",drawn:"205 in three columns: two, an empty place marked by zero, five."},
+{id:"printing",y:"1040s · c. 1450",t:"Movable type",chip:"recorded",meta:"Song China · Mainz, Germany",c1:"Couriers on horseback",c2:"Printed books",
+note:"Around 1040, according to the scholar Shen Kuo, a commoner named Bi Sheng made movable type from baked clay. Korea printed a book from metal type in 1377. In Mainz around 1450, Johannes Gutenberg combined metal type cast in a hand mould, oil-based ink and a screw press adapted from the wine press. His Bible of about 1455 was printed in some 180 copies. By 1500, presses in hundreds of European towns had printed millions of books.",
+who:"Bi Sheng; the monks who printed the Jikji in Korea; Johannes Gutenberg; Peter Schöffer.",how:"Reusable letters set in a frame, inked, pressed onto paper.",shift:"Identical copies in quantity: science, Reformation and the newspaper followed.",drawn:"A forme of type, the platen pressing, and a printed sheet."},
+{id:"clock",y:"1656",t:"Time by the swing",chip:"recorded",meta:"The Hague",c1:"The fastest horse",c2:"Books and logbooks",
+note:"On Christmas Day 1656 Christiaan Huygens built a clock regulated by a pendulum, whose swing takes nearly the same time however wide it is. Clocks went from losing perhaps a quarter of an hour a day to keeping time to well under a minute. Precise time made precise science possible, and a century later John Harrison's sea clocks let sailors find their longitude. Every computer still runs on a ticking clock, now a quartz crystal or an atom.",
+who:"Christiaan Huygens; the clockmaker Salomon Coster, who built his clocks; later John Harrison.",how:"A pendulum regulates an escapement that releases the gear train one tooth at a time.",shift:"Time became something measured, not just observed.",drawn:"A pendulum and escapement wheel; the swing is not in real time."},
+{id:"jacquard",y:"1804",t:"Cards that tell a loom what to do",chip:"recorded",meta:"Lyon",c1:"The Chappe semaphore: across France in hours",c2:"Punched cards",
+note:"Joseph Marie Jacquard's loom read a chain of punched cards: where there was a hole, a hook lifted its thread; where there was none, it stayed down. Change the cards and the same loom wove a different pattern. Weavers feared it, and some attacked it. Charles Babbage kept a silk portrait of Jacquard woven on such a loom with 24,000 cards, and borrowed the cards for his Analytical Engine. Punched cards ran census machines and computers into the 1970s.",
+who:"Joseph Marie Jacquard, building on Basile Bouchon and Jacques de Vaucanson.",how:"A hole or no hole: a binary instruction for each thread.",shift:"A machine controlled by a program that could be changed.",drawn:"A chain of cards lifting threads to weave a pattern."},
+{id:"photography",y:"1826–1839",t:"Light that stays",chip:"recorded",meta:"Saint-Loup-de-Varennes · Paris · Lacock Abbey",c1:"Semaphore lines",c2:"Light-sensitive plates",
+note:"For centuries the camera obscura had projected the world, upside down, onto a wall through a small hole. Around 1826–27 Nicéphore Niépce fixed that image for the first time: the view from his window, after an exposure of many hours. In 1839 Louis Daguerre's process was announced and given to the world; Henry Fox Talbot's negatives allowed many prints from one picture. Memory was no longer only words: it could be a moment of light.",
+who:"Nicéphore Niépce; Louis Daguerre; Henry Fox Talbot; Anna Atkins, who made the first photographically illustrated book.",how:"A lens or pinhole projects light onto a chemical surface that darkens where light falls.",shift:"Seeing at a distance in time.",drawn:"A camera obscura: the tree outside, its image inverted inside."},
+{id:"lovelace",y:"1843",t:"A machine that could compose",chip:"recorded",meta:"London",c1:"Semaphore and railway mail",c2:"Punched cards, in design",
+note:"Charles Babbage designed the Analytical Engine, a steam-powered calculating machine with a store, a mill, and programs on punched cards. It was never built. Ada Lovelace translated an article about it and added notes three times as long, including a step-by-step method for computing Bernoulli numbers, often called the first published computer program. She saw further than Babbage: the engine could act on anything that could be expressed in symbols, and might, she wrote, ‘compose elaborate and scientific pieces of music’.",
+who:"Ada Lovelace; Charles Babbage; Luigi Menabrea, whose article she translated.",how:"Columns of number wheels; a mill to calculate; cards to control the order of operations.",shift:"The idea of a general-purpose computer.",drawn:"Columns of number wheels, after the engine's design; not a real machine."},
+{id:"telegraph",y:"1844–1866",t:"What hath God wrought",chip:"recorded",meta:"Washington to Baltimore · Ireland to Newfoundland",c1:"Electricity in a wire: minutes across an ocean",c2:"Paper tape and telegrams",
+note:"On 24 May 1844 Samuel Morse tapped ‘What hath God wrought’ from Washington to Baltimore, 60 kilometres away, as dots and dashes of current. A cable across the Atlantic was laid in 1858 and failed within weeks; a lasting one was laid in 1866. News that had taken ten days by ship now took minutes. Within a few decades, cables wrapped the globe, and markets, wars and newspapers ran on them.",
+who:"Samuel Morse; Alfred Vail; Cyrus Field; William Thomson (Lord Kelvin); the cable ship Great Eastern; earlier telegraphs by Cooke and Wheatstone.",how:"Pulses of current, a code of long and short signals.",shift:"Information outran the fastest traveller for the first time.",drawn:"A cable across the ocean floor carrying dots and dashes."},
+{id:"phonograph",y:"1857–1877",t:"Sound in a groove",chip:"recorded",meta:"Paris · Menlo Park, New Jersey",c1:"Telegraph and telephone",c2:"Grooves in tinfoil",
+note:"In 1857 Édouard-Léon Scott de Martinville drew sound waves on soot-blackened paper, but he could not play them back. In 2008 researchers turned his tracings into sound and heard a voice singing ‘Au clair de la lune’ in 1860. In 1877, a year after Alexander Graham Bell's telephone, Thomas Edison recited ‘Mary had a little lamb’ into a horn and a needle cut the vibrations into tinfoil; turned back, the needle spoke. Voices could now outlive their speakers.",
+who:"Édouard-Léon Scott de Martinville; Thomas Edison; Emile Berliner, who made the flat disc.",how:"A diaphragm moves a needle that cuts the shape of a sound wave into a surface.",shift:"Sound became something that could be stored and copied.",drawn:"A record's spiral groove with the wiggle of sound, and its needle."},
+{id:"radio",y:"1887–1901",t:"Waves without wires",chip:"debated",meta:"Karlsruhe · Poldhu, Cornwall · Signal Hill, Newfoundland",c1:"Radio, at the speed of light",c2:"Wax cylinders and discs",
+note:"In 1887 Heinrich Hertz made and detected the electromagnetic waves that James Clerk Maxwell had predicted. Guglielmo Marconi turned them into a business. On 12 December 1901 he reported hearing three faint clicks, the Morse letter S, sent from Cornwall to a receiver held up by a kite in Newfoundland, 3,500 kilometres away. Some doubt that he really heard it through the noise. Within a decade, ships carried radio; the Titanic's distress calls in 1912 brought rescue.",
+who:"Heinrich Hertz; Guglielmo Marconi; Jagadish Chandra Bose and Nikola Tesla, who did pioneering work on radio too.",how:"An oscillating current radiates waves; a tuned circuit far away picks them up.",shift:"Messages through the air, to anyone listening.",drawn:"A transmitting mast and a kite aerial across the sea."},
+{id:"turing",y:"1936–1945",t:"The universal machine",chip:"recorded",meta:"Cambridge · Bletchley Park · Philadelphia",c1:"Radio and telephone",c2:"Tape, relays and valves",
+note:"In 1936 Alan Turing imagined a machine reading and writing symbols on an endless tape, one cell at a time, following a table of rules. He proved that one such machine could imitate any other: a universal machine. In the war, he and others at Bletchley Park built machines to break German codes; Tommy Flowers' Colossus of 1944 was the first programmable electronic digital computer. In 1945 ENIAC in Philadelphia, programmed by six women, calculated thousands of times faster than people.",
+who:"Alan Turing; Alonzo Church; Tommy Flowers; John von Neumann; the ENIAC programmers, including Jean Bartik and Kathleen McNulty.",how:"Simple operations on symbols, chained by stored instructions.",shift:"Any calculation that can be written as steps can be done by one machine.",drawn:"A Turing machine's head moving over its tape of noughts and ones."},
+{id:"transistor",y:"1947",t:"A switch with no moving parts",chip:"recorded",meta:"Bell Labs, Murray Hill, New Jersey",c1:"Radio and telephone",c2:"Magnetic drums and cores",
+note:"Valves were hot, large and burned out. In December 1947 John Bardeen and Walter Brattain pressed two gold contacts onto a crystal of germanium and found that a small current in one controlled a larger current in the other. William Shockley soon designed a sturdier version. The three shared the 1956 Nobel Prize. Transistors switch and amplify with no heat-up and almost no wear, and could be made ever smaller. The transistor is said to be the most manufactured object in history.",
+who:"John Bardeen; Walter Brattain; William Shockley.",how:"A semiconductor whose conductivity a small current or voltage controls.",shift:"Electronics small, cheap and reliable enough to be everywhere.",drawn:"The point-contact transistor's wedge on its crystal, a weak signal in and a strong one out."},
+{id:"chip",y:"1958–1965",t:"A whole circuit on a crystal",chip:"measured",meta:"Dallas · Mountain View, California",c1:"Satellites and telephone",c2:"Silicon",
+note:"In 1958 Jack Kilby at Texas Instruments made a circuit on one piece of germanium; in 1959 Robert Noyce at Fairchild made a better one on silicon, flat and printable. In 1965 Gordon Moore noticed that the number of parts on a chip was doubling every year; in 1975 he revised it to every two years. That rule held for half a century. A modern processor carries tens of billions of transistors, each far smaller than a virus.",
+who:"Jack Kilby; Robert Noyce; Jean Hoerni, who invented the planar process; Gordon Moore.",how:"Transistors and wires printed onto silicon by light, like photographs.",shift:"Computing power got cheaper by a factor of millions.",drawn:"A chip's tracks and pads with signals moving; not a real layout."},
+{id:"arpanet",y:"29 October 1969",t:"LO",chip:"recorded",meta:"UCLA to Stanford Research Institute",c1:"Packets across a network",c2:"Magnetic disks on networked computers",
+note:"At 10:30 pm, the student programmer Charley Kline at UCLA tried to log in to a computer at SRI, 500 kilometres away, over the new ARPANET. He typed L and O; then the system crashed. So the first message on the network that became the internet was ‘LO’. The idea behind it was packet switching, worked out by Paul Baran and Donald Davies: break a message into packets that find their own way. On 1 January 1983 the network switched to TCP/IP, the protocols of Vint Cerf and Bob Kahn that still carry the internet.",
+who:"Leonard Kleinrock; Charley Kline; Bill Duvall at SRI; Vint Cerf; Bob Kahn.",how:"Packets with addresses, routed hop by hop, reassembled at the end.",shift:"A network that no one point controls.",drawn:"The first four nodes, then the network growing; packets moving between them."},
+{id:"web",y:"1989–1993",t:"A web of pages",chip:"recorded",meta:"CERN, Geneva",c1:"Email and web pages",c2:"Hyperlinked pages on servers",
+note:"In March 1989 Tim Berners-Lee, a physicist at CERN, proposed a system of linked documents so that scientists could share information. By the end of 1990 he had written the first browser and server; the first website went public in 1991. On 30 April 1993 CERN put the web's software in the public domain, free for anyone. Within a decade, hundreds of millions of people were online. Anyone could publish, link and read.",
+who:"Tim Berners-Lee; Robert Cailliau; the team that made the Mosaic browser in 1993.",how:"URLs to name, HTTP to fetch, HTML to describe pages and their links.",shift:"A library everyone could add to.",drawn:"Pages joined by links, one path lighting up."},
+{id:"pocket",y:"2007",t:"Everything, in a pocket",chip:"measured",meta:"San Francisco · Nairobi · everywhere",c1:"Instant messages from almost anywhere",c2:"The cloud, carried in your pocket",
+note:"In 2007 the iPhone put a touchscreen computer with internet access in a pocket, and Android followed. The same year, Kenya's M-Pesa let people send money by text message on the simplest phones, and millions who had never had a bank account began to use it. There are now more mobile phone subscriptions in the world than people. A phone is a camera, a map, a bank, a library and a radio, and it reports where you are.",
+who:"Phone makers and network builders; Safaricom and Vodafone (M-Pesa); billions of users.",how:"A radio, a computer and a battery in one, linked by mobile networks.",shift:"Being connected became the normal state of being.",drawn:"A phone among signals reaching around the world."},
+{id:"crispr",y:"2012",t:"Editing the code of life",chip:"recorded",meta:"Berkeley · Umeå · Vienna",c1:"Instant",c2:"DNA itself, now editable",
+note:"Bacteria defend themselves against viruses with CRISPR, a memory of past infections, and Cas9, a protein that cuts matching DNA. In 2012 Emmanuelle Charpentier and Jennifer Doudna showed that Cas9 could be programmed with a short guide RNA to cut almost any DNA sequence chosen. They shared the 2020 Nobel Prize in Chemistry. In 2023 the first CRISPR therapy, for sickle-cell disease, was approved. The same tool raises hard questions, as when a scientist edited the genes of babies in 2018 and was jailed.",
+who:"Emmanuelle Charpentier; Jennifer Doudna; Francisco Mojica, who first described CRISPR; Feng Zhang and many others.",how:"A guide RNA finds the matching DNA sequence; Cas9 cuts it; the cell's repair makes the edit.",shift:"Biology became something that can be written, not only read.",drawn:"A double helix, cut and changed; schematic."},
+{id:"learning",y:"2012–2017",t:"Machines that learn",chip:"recorded",meta:"Toronto · Mountain View",c1:"Instant",c2:"The weights of neural networks",
+note:"Neural networks are old ideas: layers of simple units whose connections are adjusted until the network gets the answer right. In 2012 a network called AlexNet, trained on graphics chips, won the ImageNet contest for recognising pictures by a wide margin, and the field turned to deep learning. In 2017 eight researchers at Google described the transformer, a network built on attention, which reads all the words of a text at once. It is the design behind today's language models. In 2024 Geoffrey Hinton and John Hopfield shared the Nobel Prize in Physics for the foundations.",
+who:"Geoffrey Hinton; Alex Krizhevsky; Ilya Sutskever; Fei-Fei Li, who built ImageNet; Ashish Vaswani and the other authors of the transformer paper.",how:"Millions or billions of numbers (weights) adjusted by gradient descent on examples.",shift:"Computers learned from examples instead of following only rules written by hand.",drawn:"Layers of a network with signals passing through."},
+{id:"now",y:"2022 to today",t:"The machine that drew this page",chip:"ai",meta:"Wherever you are reading this",c1:"Instant, to almost anyone",c2:"Data centres, and models trained on much of what has been written",
+note:"In November 2022 ChatGPT made a large language model something anyone could talk to, and in a few months it had more users than almost any product before it. These models, from several companies, now write, translate, code and explain. This page was written and drawn by one of them, Claude, made by Anthropic, for a human who chose the subject and judged the result. What these systems understand, what they will change and who will benefit are open questions. Like every tool in this story, it extends what people can do, and it matters who holds it and why.",
+who:"Researchers and engineers at many labs; the writers of everything they learned from; you.",how:"A transformer trained to predict the next word, then shaped by human feedback.",shift:"Still being written.",drawn:"A cloud of points standing for meanings, with lines of text forming; an artistic picture, not the model's real structure."}
+];
+
+/* ---------- drawing ---------- */
+function bgT(a,b,c,d,o,dim){const g=.06,x=Math.round((a*2-1)*AX/g)*g,y=Math.round((b*2-1)*AY/g)*g,tw=pow(.5+.5*sin(T*(.3+d)+d*90),8),dm=dim===undefined?1:dim;return set(o,x,y,(.02+.25*tw*pow(c,3))*dm,c>.97?2:9,.55)}
+const T_CORE=mk([[-.3,-.25],[-.1,-.32],[.15,-.28],[.32,-.1],[.3,.12],[.12,.28],[-.15,.3],[-.32,.12]],true);
+const T_ISH=[[11,13,17,19],[3,6,4,8,10,5,5,7],[11,21,19,9]];
+const T_ISHM=T_ISH.map(r=>{const L=[];let x=0;r.forEach(n=>{for(let i=0;i<n;i++){L.push(x);x+=1}x+=2.2});const w=x-2.2;return L.map(v=>v/w)});
+const T_GLY=[[mk([[-.4,.45],[-.25,.18],[-.2,.0],[-.12,-.35],[0,-.45],[.12,-.35],[.2,.0],[.25,.18],[.4,.45]]),mk([[-.13,.05],[.13,.05]])],
+ [mk([[.38,.38],[-.32,.0],[.38,-.38]]),mk([[.08,.42],[.08,-.42]])],
+ [mk([[-.32,-.45],[0,.45],[.32,-.45]]),mk([[-.17,-.07],[.17,-.07]])]];
+const T_GEAR=[[-.3,.05,.34,36],[.2,.32,.16,16],[.27,-.18,.2,22],[-.62,-.38,.12,12]];
+const T_ARPA=[[-.75,-.3],[-.55,.25],[-.9,.05],[-.25,.4],[.1,.1],[.35,.45],[.6,.0],[.3,-.35],[.85,.35],[-.2,-.15],[.75,-.4],[0,-.55]];
+const T_ARPE=[[0,1],[0,2],[1,3],[2,1],[3,4],[4,5],[4,6],[6,7],[5,8],[0,9],[9,4],[7,10],[6,8],[9,11],[11,7]];
+const T_WEB=Array.from({length:22},(_,k)=>{const z=1-2*(k+.5)/22,th=k*2.39996;return[sqrt(1-z*z)*cos(th),z,sqrt(1-z*z)*sin(th)]});
+const T_NN=[4,6,6,6,3];
+function nnPos(l,i){const n=T_NN[l];return[-.85+l*.425,(i-(n-1)/2)*.22]}
+
+const SH={
+stone(f,a,b,c,d,o){const p=fr(T/3),hit=p<.25,hx=hit?.85-p/.25*.48:.37+(p-.25)*.64,hy=.25+(hit?0:(p-.25)*.3);
+ if(f<.34){const q=at(T_CORE,a),r=sqrt(b);return set(o,q[0]*r*1.3-.1,q[1]*r*1.3,.14+.2*(1-r)*(.5+.5*sin(q[0]*30+q[1]*20)),11,1)}
+ if(f<.46){const q=at(T_CORE,a);return set(o,q[0]*1.3-.1,q[1]*1.3+(b-.5)*.01,.5,0,1)}
+ if(f<.6)return disc(o,hx,hy,.13,a,b,.25,4,1);
+ if(f<.72){const k=floor(c*5),fl=p>.25?(p-.25)/.75:0,dx=.32+fl*(.3+k*.12),dy=.15-fl*(.5+k*.07)+fl*fl*.0;return disc(o,dx,dy+.1*sin(k),.05,a,b,fl>0?.55:0,0,.8)}
+ if(f<.8){const k=floor(a*14),x=-1.2+H1(k,1)*2.4,y=-.6-H1(k,2)*.15;return disc(o,x,y,.03,b,c,.25,11,.8)}
+ if(f<.86){const x=(a*2-1)*AX;return set(o,x,-.55,.2,9,1)}
+ return bgT(a,b,c,d,o)},
+fire(f,a,b,c,d,o){
+ if(f<.42){const s=fr(c+T*.5*(.6+d)),w=.22*(1-s)+.02,x=G(a,b)*w*.45+sin(T*3+d*20)*.05*s,y=-.42+s*.75;return set(o,x,y,(1-s)*.9,s<.25?8:s<.55?11:7,1.1)}
+ if(f<.5){const s=fr(d+T*.15),x=G(a,b)*.12*(1+s*2)+sin(T*.7+d*9)*.15*s,y=-.2+s*1.1;return set(o,x,y,.6*(1-s),8,.6)}
+ if(f<.62){const k=floor(a*11),t=k/11*TAU;return blob(o,cos(t)*.36,-.48+sin(t)*.09,.025,b,c,.35,0,1)}
+ if(f<.68){const side=c<.5?-1:1;return seg(o,-.25*side,-.5,.25*side,-.38,a,.4,4,(b-.5)*.03)}
+ if(f<.84){const t=a*TAU,r=sqrt(b);return set(o,cos(t)*r*1.1,-.48+sin(t)*r*.28,.08*(1-r)*(.8+.2*sin(T*7)),11,1.3)}
+ return bgT(a,b,c,d,o,.6)},
+ishango(f,a,b,c,d,o){const X0=-.8,L=1.6;
+ if(f<.3){const s=a,w=.24+.06*exp(-((s-.04)**2)*80)+.06*exp(-((s-.96)**2)*80),x=X0+s*L,y=(b-.5)*2*w;return set(o,x,y,(abs(b-.5)>.46?.45:.06),0,1)}
+ if(f<.36)return disc(o,X0+L+.05,0,.06,a,b,.8,2,1);
+ if(f<.9){const r=floor(c*3),M=T_ISHM[r],m=M[floor(a*M.length)],x=X0+.08+m*(L-.16),y=.13-r*.13;return set(o,x,y+(b-.5)*.07,.75,r===1?1:0,.7)}
+ return bgT(a,b,c,d,o,.7)},
+writing(f,a,b,c,d,o){const W2=.62,H2=.5,p=fr(T*.08);
+ if(f<.3){const x=(a*2-1)*W2,y=(b*2-1)*H2,e=pow(abs(x)/W2,6)+pow(abs(y)/H2,6);if(e>1)return set(o,x*.97,y*.97,.2,11,1);return set(o,x,y,.09+(e>.8?.15:0),11,1)}
+ if(f<.42){const row=floor(a*5),y=H2-.12-row*.19;return set(o,(b*2-1)*W2*.92,y-.07,.25,11,.8)}
+ if(f<.88){const k=floor(a*20),row=floor(k/4),col=k%4,cx2=-W2+.18+col*.3,cy2=H2-.12-row*.19,on=k/20<p*1.15;if(!on)return set(o,cx2,cy2,0,0,1);const kind=H1(k,1);
+  if(kind<.4){const n=1+floor(H1(k,2)*4),j=floor(b*n),t=c*TAU;return set(o,cx2-.06+j*.045+cos(t)*.018,cy2+sin(t)*.018,.7,0,.7)}
+  const ang=H1(k,3)*PI,s=b;if(c<.4){const tx=cx2+cos(ang)*.07*(s-.5),ty=cy2+sin(ang)*.07*(s-.5);return set(o,tx,ty,.7,0,.7)}const hx=cx2+cos(ang)*(-.035),hy=cy2+sin(ang)*(-.035),t=d*TAU,r=sqrt(s)*.025;return set(o,hx+cos(t)*r,hy+sin(t)*r,.8,1,.7)}
+ if(f<.94){const k=min(19,floor(p*1.15*20)),cx2=-W2+.18+(k%4)*.3,cy2=H2-.12-floor(k/4)*.19;return seg(o,cx2+.02,cy2+.02,cx2+.5,cy2+.55,a,.45,4,0)}
+ return bgT(a,b,c,d,o,.5)},
+alphabet(f,a,b,c,d,o){const ph=T/3.5,k=floor(ph)%3,k2=(k+1)%3,m=fr(ph),e=m<.7?0:(m-.7)/.3,ee=e*e*(3-2*e),bar=c<.25,s=bar?a:a;
+ if(f<.8){const g1=T_GLY[k][bar?1:0],g2=T_GLY[k2][bar?1:0],p1=at(g1,s).slice(),p2=at(g2,s);return set(o,(p1[0]+(p2[0]-p1[0])*ee)*1.2+(b-.5)*.02,(p1[1]+(p2[1]-p1[1])*ee)*1.2+.1+(d-.5)*.02,.65,[11,1,0][k],1)}
+ if(f<.86){const t=a*TAU;return set(o,cos(t)*.9,.1+sin(t)*.82,.06,9,1)}
+ return bgT(a,b,c,d,o,.6)},
+antikythera(f,a,b,c,d,o){const rot=T*.25;
+ if(f<.8){const gi=c<.42?0:c<.6?1:c<.82?2:3,g=T_GEAR[gi],sp=gi===0?rot:gi===3?rot*3:-rot*g[3]/36*(gi===1?2.2:1.6),t=a*TAU,n=g[3];
+  if(d<.62){const tooth=fr((t-sp)/TAU*n)<.5?.03:0;return set(o,g[0]+cos(t)*(g[2]+tooth),g[1]+sin(t)*(g[2]+tooth),.5,gi===0?1:11,.85)}
+  if(d<.88){const k=floor(b*4),tt=k/4*TAU+sp;return seg(o,g[0],g[1],g[0]+cos(tt)*g[2],g[1]+sin(tt)*g[2],fr(b*4),.35,11)}
+  return blob(o,g[0],g[1],.015,a,b,.7,8,1)}
+ if(f<.88){const t=a*TAU,ti=fr(a*36)<.2;return set(o,.75+cos(t)*.2,.4+sin(t)*.2,ti?.5:.2,2,.8)}
+ if(f<.9){const t=-rot*.7;return seg(o,.75,.4,.75+cos(t)*.18,.4+sin(t)*.18,a,.8,8,0)}
+ return bgT(a,b,c,d,o,.5)},
+paper(f,a,b,c,d,o){const X0=-.6,X1=.6,Y0=-.35,Y1=.15,p=fr(T*.07);
+ if(f<.12){const s=a*4,k=floor(s),t=fr(s),P=[[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1],[X0,Y0]];return set(o,P[k][0]+(P[k+1][0]-P[k][0])*t,P[k][1]+(P[k+1][1]-P[k][1])*t,.5,11,1)}
+ if(f<.24){const k=floor(a*20);return set(o,X0+(k+.5)/20*(X1-X0),Y0+b*(Y1-Y0),.08,2,.8)}
+ if(f<.8){const k=floor(a*160),fx=X0+.03+H1(k,1)*(X1-X0-.06),fy=Y0+.03+H1(k,2)*(Y1-Y0-.06),ang=H1(k,3)*PI,dl=H1(k,4),fall=cl((p-dl*.6)/.25,0,1),y0=fy+(1-fall)*(.9+H1(k,5)*.5),x0=fx+(1-fall)*sin(H1(k,6)*9)*.2,s=b-.5;return set(o,x0+cos(ang)*s*.07,y0+sin(ang)*s*.07,.15+.35*fall,fall>.99?0:2,.7)}
+ if(f<.9){const t=a*TAU,r=sqrt(b);return set(o,cos(t)*r*.9,Y0-.18+sin(t)*r*.08,.07,2,1.2)}
+ return bgT(a,b,c,d,o,.5)},
+zero(f,a,b,c,d,o){const cols=[-.42,0,.42];
+ if(f<.18){const k=floor(a*3),x=cols[k];return seg(o,x-.17,-.42,x-.17,.42,b,.15,9,0)}
+ if(f<.22)return seg(o,-.63,-.42,.63,-.42,a,.25,9,0);
+ if(f<.34){const k=floor(a*2);return disc(o,-.42,-.25+k*.24,.05,b,c,.8,0,1)}
+ if(f<.56){const k=floor(a*5);return disc(o,.42,-.3+k*.15,.04,b,c,.8,0,1)}
+ if(f<.7)return ring(o,0,0,.13,a,b,.03,.9,8,1);
+ if(f<.8)return ring(o,0,0,.13+.06*fr(T*.4)*4%1,a,b,.01,.25*(1-fr(T*.4)),8,1);
+ return bgT(a,b,c,d,o,.5)},
+printing(f,a,b,c,d,o){const p=fr(T*.25),down=p<.3?sin(p/.3*PI):0;
+ if(f<.42){const k=floor(a*60),i=k%10,j=floor(k/10),x=-.95+i*.1,y=-.55+j*.08,lit=H1(i,j)>.35;return box(o,x,y,x+.085,y+.07,b,c,(b<.08||b>.92||c<.08||c>.92)?.3:lit?.45:.05,lit?0:11,.6)}
+ if(f<.5)return box(o,-1,-.2+(1-down)*.35,0,-.12+(1-down)*.35,a,b,.4,2,1);
+ if(f<.56)return seg(o,-.5,-.12+(1-down)*.35,-.5,.75,a,.4,2,(b-.5)*.04);
+ if(f<.9){const k=floor(a*60),i=k%10,j=floor(k/10),x=.25+i*.07,y=-.5+j*.11,lit=H1(i,j)>.35;if(c<.2)return box(o,.2,-.56,.95,.17,a,b,.06,0,1.2);return set(o,x+(b-.5)*.04,y+(d-.5)*.06,lit?.5:0,0,.6)}
+ return bgT(a,b,c,d,o,.5)},
+clock(f,a,b,c,d,o){const P0=[0,.62],L=.95,th=.3*sin(T*PI/1),bx=P0[0]+sin(th)*L,by=P0[1]-cos(th)*L,esc=floor(T)*TAU/30;
+ if(f<.2)return seg(o,P0[0],P0[1],bx,by,a,.5,0,(b-.5)*.01);
+ if(f<.3)return disc(o,bx,by,.07,a,b,.7,1,1);
+ if(f<.56){const t=a*TAU,R=.2,cxw=0,cyw=.62,tooth=fr((t-esc)/TAU*30);return set(o,cxw+cos(t)*(R+(tooth<.4?tooth*.12:0)),cyw+.0+sin(t)*(R+(tooth<.4?tooth*.12:0)),.45,1,.85)}
+ if(f<.64){const s=a,side=c<.5?-1:1,ang=-PI/2+side*.7+th*.5;return seg(o,0,.85,cos(ang)*.28,.85+sin(ang)*.28,s,.5,0,0)}
+ if(f<.8){const t=a*TAU;return set(o,-.85+cos(t)*.25,.3+sin(t)*.25,fr(a*12)<.08?.7:.3,0,.9)}
+ if(f<.86){const ang=PI/2-T*.05;return seg(o,-.85,.3,-.85+cos(ang)*.2,.3+sin(ang)*.2,a,.7,8,0)}
+ if(f<.9){const ang=PI/2-T*.6;return seg(o,-.85,.3,-.85+cos(ang)*.14,.3+sin(ang)*.14,a,.7,8,0)}
+ return bgT(a,b,c,d,o,.5)},
+jacquard(f,a,b,c,d,o){const sp=T*.12,NC=10;
+ if(f<.36){const k=floor(a*6),y=fr(k/6+sp)*1.2-.05,x0=-1.05,ci=floor(k+sp*6);if(c<.35){const s=b*4,q=floor(s),t=fr(s),P=[[0,0],[.7,0],[.7,.17],[0,.17],[0,0]];return set(o,x0+P[q][0]+(P[q+1][0]-P[q][0])*t,y+P[q][1]+(P[q+1][1]-P[q][1])*t,.35,11,.8)}const h=floor(b*NC),hole=H1(h,ci)<.5;return blob(o,x0+.05+h*.065,y+.085,.012,c,d,hole?.75:0,0,.8)}
+ const ci=floor(sp*6+1.5);
+ if(f<.6){const h=floor(a*NC),up=H1(h,ci)<.5,x=-.15+h*.11;return set(o,x,(up?.45:.35)-b*1.0,.3,2,.8)}
+ if(f<.92){const i=floor(a*NC),j=floor(b*12),on=abs(((i-4.5)+(j-6))%6)<2||abs(((i-4.5)-(j-6))%6)<2;return box(o,-.15+i*.11-.04,-.65+j*.05,-.15+i*.11+.04,-.65+j*.05+.04,c,d,on?.5:.12,on?1:5,.8)}
+ return bgT(a,b,c,d,o,.5)},
+photography(f,a,b,c,d,o){const BX0=.0,BX1=1.05,BY=.38,PH=[BX0,0];
+ if(f<.16){const s=a*4,k=floor(s),t=fr(s),P=[[BX0,-BY],[BX1,-BY],[BX1,BY],[BX0,BY],[BX0,-BY]];const x=P[k][0]+(P[k+1][0]-P[k][0])*t,y=P[k][1]+(P[k+1][1]-P[k][1])*t;if(abs(x-BX0)<.001&&abs(y)<.02)return set(o,x,y,0,0,1);return set(o,x,y,.45,0,1)}
+ const tree=(u,v)=>{if(u<.3)return[-.85+(v-.5)*.06,-.4+u/.3*.4];const t=(u-.3)/.7*TAU,r=sqrt(v)*.25;return[-.85+cos(t)*r,.18+sin(t)*r]};
+ if(f<.4){const p=tree(b,c);return set(o,p[0],p[1],.5,c<.5&&b<.3?11:9,1)}
+ if(f<.7){const p=tree(b,c),k=(BX1-PH[0])/(PH[0]-p[0]),q=[BX1-.01,PH[1]-(p[1]-PH[1])*k*.75];return set(o,q[0]-(d*.03),q[1],.45,b<.3?11:9,1)}
+ if(f<.86){const p=tree(b,c),s=a,q=[BX1,PH[1]-(p[1]-PH[1])*(BX1-PH[0])/(PH[0]-p[0])*.75];if(s<.5){const u=s*2;return set(o,p[0]+(PH[0]-p[0])*u,p[1]+(PH[1]-p[1])*u,.07,8,.8)}const u=(s-.5)*2;return set(o,PH[0]+(q[0]-PH[0])*u,PH[1]+(q[1]-PH[1])*u,.07,8,.8)}
+ if(f<.9)return disc(o,-.6,.62,.06,a,b,.6,8,1);
+ return bgT(a,b,c,d,o,.4)},
+lovelace(f,a,b,c,d,o){
+ if(f<.86){const col=floor(a*6),w=floor(b*8),x=-.8+col*.32,y=-.5+w*.13,t=c*TAU,dig=floor(T*(.3+col*.17)+H1(col,w)*10)%10,tick=fr(c*10-dig/10*0)<.12;if(d<.75)return set(o,x+cos(t)*.1,y+sin(t)*.025,(sin(t)<0?.45:.12),col===2?1:0,.8);const tt=-PI/2+dig/10*TAU;return blob(o,x+cos(tt)*.1,y+sin(tt)*.025,.012,b,d,.9,8,.8)}
+ if(f<.92){const col=floor(a*6),x=-.8+col*.32;return seg(o,x,-.6,x,.5,b,.3,11,0)}
+ if(f<.96){const s=fr(a+T*.1);return seg(o,-.95,-.65,.95,-.65,s,.4,1,0)}
+ return bgT(a,b,c,d,o,.5)},
+telegraph(f,a,b,c,d,o){const sea=-.1,floorY=x=>-.55+.06*sin(x*3)+.15*(abs(x)>.75?(abs(x)-.75)*4:0),cab=x=>floorY(x)+.03;
+ if(f<.2){const side=c<.5?-1:1,x=side*(.85+a*.6),y=sea-.02-b*.6+(abs(x)-.85)*.2;return set(o,x,y,.18,9,1)}
+ if(f<.32){const x=(a*2-1)*.88;return set(o,x,sea+.01*sin(x*20+T*2)+(b-.5)*.01,.25,2,1)}
+ if(f<.42){const x=(a*2-1)*.9;return set(o,x,floorY(x)-b*.1,.08,4,1)}
+ if(f<.52){const x=(a*2-1)*.95;return set(o,x,cab(x),.3,0,.8)}
+ if(f<.86){const code=[1,0,1,1,0,1,1,1,0,0,1,0,1,1,1,0,1,0,0,1,1,0,1,1,1],s=fr(b-T*.08),k=floor(s*code.length*1.5)%code.length,x=-.95+s*1.9,dash=code[k],inside=fr(s*code.length*1.5)<(dash?.75:.35);return set(o,x,cab(x)+.0,inside?.85:0,8,1)}
+ if(f<.9)return blob(o,-1.0,sea+.06,.02,a,b,.8,8,1);
+ return bgT(a,b,c,d,o,.5)},
+phonograph(f,a,b,c,d,o){const rot=T*.6;
+ if(f<.72){const s=a,t=s*TAU*14,r=.15+s*.5+.008*sin(t*7+H1(floor(s*14),1)*9)*(.5+.5*sin(s*40)),tt=t+rot;return set(o,cos(tt)*r,sin(tt)*r*.85,.32,c<.1?1:0,.6)}
+ if(f<.78)return ring(o,0,0,.68,a,b,.01,.25,0,1);
+ if(f<.82)return disc(o,0,0,.08,a,b,.5,7,1);
+ if(f<.9)return seg(o,.95,.55,.42,.12,a,.55,1,0);
+ if(f<.92)return blob(o,.42,.12,.015,a,b,.9,8,1);
+ return bgT(a,b,c,d,o,.5)},
+radio(f,a,b,c,d,o){const TX=-.9,TY=-.4,KX=.85,KY=.5;
+ if(f<.22){const y=TY+a*.75,w=.08*(1-a)+.01;if(c<.6)return set(o,TX+(c<.3?-w:w),y,.45,0,.9);const yy=TY+fr(a*6)/6*.75+floor(a*6)/6*.75;return set(o,TX+(b-.5)*2*w,y,.25,0,.8)}
+ if(f<.62){const k=floor(c*5),r=fr(T*.15+k/5)*2.2,t=(.0+a*.42)*PI-.0;return set(o,TX+cos(t)*r,TY+.75+sin(t)*r*.6,.35*(1-r/2.2),2,1)}
+ if(f<.7){const s=a*3,k=floor(s),t=fr(s),P=[[0,.12],[.08,0],[0,-.12],[-.08,0],[0,.12]];const q=floor(s*4/3)%4,tt=fr(s*4/3);return set(o,KX+P[q][0]+(P[q+1][0]-P[q][0])*tt,KY+P[q][1]+(P[q+1][1]-P[q][1])*tt,.6,8,1)}
+ if(f<.76)return seg(o,KX,KY-.12,KX+.1,TY+.05,a,.25,0,0);
+ if(f<.86){const x=(a*2-1)*AX;return set(o,x,TY-.02-b*.4,.05+.03*sin(x*10+T),5,1)}
+ return bgT(a,b,c,d,o,.4)},
+turing(f,a,b,c,d,o){const step=floor(T/1.2),ph=fr(T/1.2),shift=H1(step,1)<.5?-1:1,off=ph<.3?0:(ph-.3)/.7*0,cw=.16;
+ if(f<.2){const s=a*2-1,x=s*(AX);const edge=abs(fr((x+step*cw*0)/cw)-.5)>.46;return set(o,x,(b<.5?-.12:.12)+(c-.5)*.01,.4,0,.8)}
+ if(f<.3){const k=floor(a*20)-10,x=k*cw+cw/2;return set(o,x,-.12+b*.24,.3,0,.8)}
+ if(f<.8){const k=floor(a*16)-8,x=k*cw,sym=H1(k+step*0,7)<.5;if(sym)return ring(o,x,0,.045,b,c,.012,.7,9,.8);return set(o,x+(c-.5)*.012,-.06+b*.12,.8,9,.8)}
+ if(f<.92){const hx=0,s=b;if(c<.5)return seg(o,hx-.09,.3,hx+.09,.3,a,.6,1,0);if(c<.75)return seg(o,hx-.09,.3,hx,.16,a,.6,1,0);return seg(o,hx+.09,.3,hx,.16,a,.6,1,0)}
+ if(f<.96)return blob(o,0,.42,.025,a,b,.6+.4*(ph<.3?1:0),8,1);
+ return bgT(a,b,c,d,o,.5)},
+transistor(f,a,b,c,d,o){
+ if(f<.2)return box(o,-.45,-.5,.45,-.3,a,b,(a<.03||a>.97||b<.06||b>.94)?.55:.12,11,1);
+ if(f<.32){const s=a*3,k=floor(s),t=fr(s),P=[[-.12,-.3],[0,.15],[.12,-.3],[-.12,-.3]];return set(o,P[k][0]+(P[k+1][0]-P[k][0])*t,P[k][1]+(P[k+1][1]-P[k][1])*t,.5,0,1)}
+ if(f<.38){const side=c<.5?-1:1;return seg(o,side*.025,-.3,side*.11,-.05,a,.7,1,0)}
+ if(f<.5){const side=c<.5?-1:1;return seg(o,side*.06,-.22,side*.4,.25,a,.35,0,0)}
+ if(f<.54)return seg(o,0,-.5,0,-.75,a,.35,0,0);
+ if(f<.74){const x=-1.25+a*.8;return set(o,x,.25+.04*sin(x*20-T*4),.55,2,.9)}
+ if(f<.94){const x=.45+a*.8;return set(o,x,.25+.2*sin(x*20-T*4),.6,8,.9)}
+ return bgT(a,b,c,d,o,.4)},
+chip(f,a,b,c,d,o){const R=.55;
+ if(f<.12){const s=a*4,k=floor(s),t=fr(s),P=[[-R,-R],[R,-R],[R,R],[-R,R],[-R,-R]];return set(o,P[k][0]+(P[k+1][0]-P[k][0])*t,P[k][1]+(P[k+1][1]-P[k][1])*t,.55,0,1)}
+ if(f<.26){const side=floor(a*4),k=floor(b*12),u=-R+(k+.5)/12*2*R,P=[[u,-R-.06],[R+.06,u],[u,R+.06],[-R-.06,u]][side];return box(o,P[0]-.02,P[1]-.02,P[0]+.02,P[1]+.02,c,d,.6,1,.8)}
+ if(f<.62){const k=floor(a*40),y0=-R+.05+H1(k,1)*(2*R-.1),x0=-R+.05+H1(k,2)*(R),x1=x0+.1+H1(k,3)*.5,y1=y0+(H1(k,4)-.5)*.4,s=b;let x,y;if(s<.5){x=x0+(x1-x0)*s*2;y=y0}else{x=x1;y=y0+(cl(y1,-R+.05,R-.05)-y0)*(s-.5)*2}const pulse=fr(s-T*.4+H1(k,5))<.08;return set(o,x,y,pulse?.9:.18,pulse?8:9,.7)}
+ if(f<.8){const i=floor(a*6),j=floor(b*6),x=-R+.12+i*.19,y=-R+.12+j*.19;return box(o,x,y,x+.12,y+.12,c,d,.08,2,.8)}
+ return bgT(a,b,c,d,o,.5)},
+arpanet(f,a,b,c,d,o){const p=fr(T*.05),n=4+floor(p*8.99),ne=T_ARPE.filter(e=>e[0]<n&&e[1]<n);
+ if(f<.3){const k=floor(a*T_ARPA.length),P=T_ARPA[k];return blob(o,P[0],P[1],.02,b,c,k<n?.85:0,k<4?8:9,1.1)}
+ if(f<.72){const e=ne[floor(a*ne.length)],P1=T_ARPA[e[0]],P2=T_ARPA[e[1]];return seg(o,P1[0],P1[1],P2[0],P2[1],b,.18,2,0)}
+ if(f<.9){const e=ne[floor(c*ne.length)],P1=T_ARPA[e[0]],P2=T_ARPA[e[1]],s=fr(T*.5+c*7);return blob(o,P1[0]+(P2[0]-P1[0])*s,P1[1]+(P2[1]-P1[1])*s,.012,a,b,.9,0,.8)}
+ return bgT(a,b,c,d,o,.5)},
+web(f,a,b,c,d,o){const ry=T*.12,P=v=>{const x=v[0]*cos(ry)+v[2]*sin(ry),z=-v[0]*sin(ry)+v[2]*cos(ry);return[x*.7,v[1]*.6,z]};
+ if(f<.45){const k=floor(a*22),q=P(T_WEB[k]),dp=.4+.6*(q[2]+1)/2;return box(o,q[0]-.045,q[1]-.06,q[0]+.045,q[1]+.06,b,c,(b<.08||b>.92||c<.06||c>.94?.5:fr(c*6)<.2&&b>.2&&b<.8?.25:.04)*dp,0,.7)}
+ if(f<.88){const k=floor(a*30),i=floor(H1(k,1)*22),j=floor(H1(k,2)*22),q1=P(T_WEB[i]),q2=P(T_WEB[j]),lit=k===floor(T*.7)%30,s=b;return set(o,q1[0]+(q2[0]-q1[0])*s,q1[1]+(q2[1]-q1[1])*s,lit?.7:.07,lit?8:2,.7)}
+ return bgT(a,b,c,d,o,.5)},
+pocket(f,a,b,c,d,o){const W2=.2,H2=.4;
+ if(f<.14){const s=a,per=2*(2*W2+2*H2),l=s*per;let x,y;if(l<2*W2){x=-W2+l;y=-H2}else if(l<2*W2+2*H2){x=W2;y=-H2+(l-2*W2)}else if(l<4*W2+2*H2){x=W2-(l-2*W2-2*H2);y=H2}else{x=-W2;y=H2-(l-4*W2-2*H2)}return set(o,x,y,.6,0,1)}
+ if(f<.4){const i=floor(a*4),j=floor(b*6),x=-W2+.06+i*.095,y=H2-.1-j*.11;return box(o,x,y,x+.06,y+.06,c,d,.35,[2,9,1,3,5,8,11][(i+j*4)%7],.7)}
+ if(f<.7){const k=floor(c*4),r=.45+fr(T*.25+k/4)*.9,t=a*TAU;return set(o,cos(t)*r*1.1,sin(t)*r*.8,.2*(1-fr(T*.25+k/4)),2,1)}
+ if(f<.86){const k=floor(a*70),th=H1(k,1)*TAU,r=.8+H1(k,2)*.45;return blob(o,cos(th)*r*1.15,sin(th)*r*.75,.008,b,c,.3+.5*pow(.5+.5*sin(T*2+k),4),k%5?9:8,.8)}
+ return bgT(a,b,c,d,o,.4)},
+crispr(f,a,b,c,d,o){const rot=T*.8,cut=.15,p=fr(T*.08),open=p>.35&&p<.75?sin((p-.35)/.4*PI):0,newPiece=p>.55;
+ if(f<.6){const strand=c<.5?0:1,x=-1.15+a*2.3,ph=x*7+rot+strand*PI,gap=abs(x-cut)<.08*open,y=.35*sin(ph)*.45;if(gap)return set(o,x,y,0,0,1);const front=cos(ph)>0;const ed=abs(x-cut)<.08&&newPiece;return set(o,x+(x>cut?open*.12:-open*.12)*0,y,front?.6:.18,ed?3:strand?2:9,1)}
+ if(f<.8){const k=floor(a*40),x=-1.15+(k+.5)/40*2.3,ph=x*7+rot,y1=.35*sin(ph)*.45,y2=.35*sin(ph+PI)*.45,gap=abs(x-cut)<.08*open;return set(o,x,y1+(y2-y1)*b,gap?0:.15,H1(k,1)<.5?1:4,.7)}
+ if(f<.9){const sx=-1.1+min(1,p/.35)*(cut+1.1);return disc(o,sx,.02,.14,a,b,.2,3,1.2)}
+ return bgT(a,b,c,d,o,.5)},
+learning(f,a,b,c,d,o){const wave=fr(T*.3)*5;
+ if(f<.6){const l=floor(a*4),n1=T_NN[l],n2=T_NN[l+1],i=floor(b*n1),j=floor(c*n2),p1=nnPos(l,i),p2=nnPos(l+1,j),s=d,w=H1(i*7+j,l),act=abs(wave-l-s)<.15;return set(o,p1[0]+(p2[0]-p1[0])*s,p1[1]+(p2[1]-p1[1])*s,act?.7*w+.2:.05+.08*w,act?8:w>.5?9:2,.6)}
+ if(f<.9){let l=floor(a*5),i=floor(b*T_NN[l]);const p=nnPos(l,i),lit=abs(wave-l)<.4;return disc(o,p[0],p[1],.03,c,d,lit?.95:.4,lit?8:0,1)}
+ return bgT(a,b,c,d,o,.5)},
+now(f,a,b,c,d,o){const ry=T*.08;
+ if(f<.6){const k=floor(a*9),cxk=(H1(k,1)-.5)*1.4,cyk=(H1(k,2)-.5)*.8,czk=(H1(k,3)-.5)*1.4,x=cxk+G(b,c)*.1,y=cyk+G2(b,c)*.08,z=czk+G(c,d)*.1,X=x*cos(ry)+z*sin(ry),Z=-x*sin(ry)+z*cos(ry);return set(o,X*.8,y*.8+.18,.2+.25*(Z+1)/2,[2,9,1,3,5,8,11,0,10][k],.75)}
+ if(f<.92){const row=floor(b*4),y=-.42-row*.08,p=fr(T*.12),len=cl(p*4-row,0,1),x=-.8+a*1.6*len,word=fr(a*7.3+row*.37)<.82;return set(o,x,y,word&&a<=len?.6:0,0,.55)}
+ if(f<.95){const p=fr(T*.12),row=min(3,floor(p*4)),len=cl(p*4-row,0,1);return set(o,-.8+1.6*len+.015,-.42-row*.08+(a-.5)*.05,.5+.5*(fr(T*2)<.5?1:0),3,.6)}
+ return bgT(a,b,c,d,o,.4)}
+};
+
+
+/* ---------- layout ---------- */
+const hud=document.querySelector(".hud");
+function layout(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+ if(W>=1100&&H>=760){const x0=W*.5,avail=H-100-90;tu=Math.min((W-x0)*.42,avail*.5);tcx=x0+(W-x0)/2;tcy=100+avail/2}
+ else{const top=W<600?96:110,bottom=Math.max(120,hud.offsetHeight-60),avail=Math.max(200,H-top-bottom);tu=Math.min(W*.44,avail*.5);tcx=W/2;tcy=top+avail/2}
+ if(!u||u===1){u=tu;cx=tcx;cy=tcy}fitTicks()}
+function fitTicks(){let right=-1e9;document.querySelectorAll(".ticks i").forEach(t=>{t.classList.remove("hide");const l=t.offsetLeft,w=t.offsetWidth;if(l<right+10)t.classList.add("hide");else right=l+w})}
+
+/* ---------- frame ---------- */
+let cur=0,since=0,last=performance.now();const o={x:0,y:0,b:0,c:0,s:1};
+function frame(now){if(!W){requestAnimationFrame(frame);return}const dt=Math.min(.05,(now-last)/1000);last=now;T=FREEZE!==null?FREEZE:T+dt*(reduce?.3:1);since+=dt;
+ u+=(tu-u)*.06;cx+=(tcx-cx)*.06;cy+=(tcy-cy)*.06;AX=W/2/u+.05;AY=Math.max(cy,H-cy)/u+.05;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.fillStyle=CFG.fade;ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation="lighter";const fn=SH[S[cur].id],boost=Math.min(.3,since*.08),base=Math.max(2.2,Math.min(4.2,u/80));
+ for(let i=0;i<N;i++){fn((i+.5)/N,A[i],B[i],C[i],D[i],o);const k=K[i]+boost;PX[i]+=(o.x-PX[i])*k;PY[i]+=(o.y-PY[i])*k;PB[i]+=(o.b-PB[i])*.07;PS[i]+=(o.s-PS[i])*.07;
+  if(abs(o.x-PX[i])+abs(o.y-PY[i])<.2)PC[i]=o.c;if(PB[i]<.012)continue;
+  const sz=base*PS[i]*(1+PB[i]*.6);ctx.globalAlpha=Math.min(1,PB[i]);ctx.drawImage(SPR[PC[i]],cx+PX[i]*u-sz,cy-PY[i]*u-sz,sz*2,sz*2)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- text, controls ---------- */
+const $=id=>document.getElementById(id),read=$("read"),rng=$("t"),LAST=S.length-1;
+rng.max=LAST;rng.setAttribute("aria-label",CFG.range);
+$("h_who").textContent=CFG.heads[0];$("h_how").textContent=CFG.heads[1];$("h_shift").textContent=CFG.heads[2];
+{const st=document.createElement("style");st.textContent=Object.keys(CFG.chips).map(k=>`.chip.${k}{color:${CFG.chips[k][1]}}`).join("");document.head.appendChild(st)}
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+$("ticks").innerHTML=ERAS.map((e,j)=>`<i data-i="${e[0]}" style="left:calc(${e[0]/LAST*100}% + ${9-e[0]/LAST*18}px)">${esc(TICK[j])}</i>`).join("");
+const hudObs=new ResizeObserver(layout);hudObs.observe(hud);addEventListener("resize",layout);layout();if(document.fonts)document.fonts.ready.then(fitTicks);
+$("castList").innerHTML=ERAS.map((e,j)=>{const end=j+1<ERAS.length?ERAS[j+1][0]:S.length;let h=`<h3>${esc(e[1])}</h3>`;for(let i=e[0];i<end;i++){const s=S[i];h+=`<a href="#${s.id}" data-i="${i}"><span class="y">${esc(s.y)}</span><span class="t">${esc(s.t)}</span><span class="w">${esc(s.who.split(/[;.]/)[0])}</span></a>`}return h}).join("");
+let swapT=0;
+function show(i){const s=S[i];
+ $("title").textContent=s.t;const ch=$("chip");ch.textContent=CFG.chips[s.chip][0];ch.className="chip "+s.chip;
+ $("meta").innerHTML=`<span>${esc(s.y)}</span><span>${esc(s.meta)}</span>`;
+ $("note").textContent=s.note;$("who").textContent=s.who;$("inst").textContent=s.how;$("shift").textContent=s.shift;$("drawn").textContent=s.drawn;
+ $("yr").textContent=s.y;$("ctr").innerHTML=`<span class="k">${esc(CFG.clock[0])}: </span>${esc(s.c1)}`;$("sz").innerHTML=`<span class="k">${esc(CFG.clock[1])}: </span>${esc(s.c2)}`;
+ $("count").textContent=(i+1)+" / "+S.length;
+ const era=ERAS.filter(e=>e[0]<=i).pop()[0];document.querySelectorAll(".ticks i").forEach(t=>t.classList.toggle("on",+t.dataset.i===era));
+ document.querySelectorAll("#cast a").forEach(a=>a.classList.toggle("on",+a.dataset.i===i));
+ document.title=CFG.title+" — "+s.t}
+function go(i,fromHash){i=Math.max(0,Math.min(LAST,i));if(i===cur&&swapT)return;const first=!swapT;cur=i;since=0;rng.value=i;
+ if(!fromHash&&location.hash.slice(1)!==S[i].id)try{history.replaceState(null,"","#"+S[i].id)}catch(e){location.hash=S[i].id}
+ chime();clearTimeout(swapT);if(first){show(i);swapT=1;return}read.classList.add("out");swapT=setTimeout(()=>{show(cur);read.classList.remove("out")},480);playClock=0}
+rng.addEventListener("input",()=>go(+rng.value));
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+$("ticks").addEventListener("click",e=>{const t=e.target.closest("i");if(t)go(+t.dataset.i)});
+let playing=false,playClock=0;const PLAY=reduce?30:19;
+function setPlay(p){playing=p;$("play").textContent=p?"Pause":"Play";$("play").setAttribute("aria-pressed",p)}
+$("play").onclick=()=>{setPlay(!playing);if(playing&&cur===LAST)go(0)};
+setInterval(()=>{if(!playing)return;playClock+=.25;if(playClock>=PLAY){playClock=0;if(cur<LAST)go(cur+1);else setPlay(false)}},250);
+$("info").onclick=()=>{const on=read.classList.toggle("open");$("info").setAttribute("aria-pressed",on)};
+const cast=$("cast");function setCast(on){cast.classList.toggle("open",on);$("castBtn").setAttribute("aria-expanded",on)}
+$("castBtn").onclick=()=>setCast(!cast.classList.contains("open"));$("castX").onclick=()=>setCast(false);
+cast.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();go(+a.dataset.i);if(innerWidth<700)setCast(false)});
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.key.startsWith("Arrow"))return;
+ if(e.key==="ArrowRight"){go(cur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){go(cur-1);e.preventDefault()}
+ else if(e.key===" "&&e.target.tagName!=="BUTTON"){$("play").click();e.preventDefault()}else if(e.key==="m"||e.key==="M")$("snd").click();else if(e.key==="Escape")setCast(false)});
+function fromHash(){const id=location.hash.slice(1),i=S.findIndex(s=>s.id===id);if(i>=0)go(i,true)}
+addEventListener("hashchange",fromHash);
+
+/* ---------- sound: a slow drone that shifts with each age ---------- */
+let ac=null,master=null,oscs=[],sndOn=false;const ROOT=CFG.root;
+function rootOf(i){return ROOT[i%ROOT.length]*(i>=S.length*.66?1.5:i>=S.length*.33?1.25:1)}
+function tune(){if(!ac)return;const r=rootOf(cur);oscs.forEach(([o,m])=>o.frequency.setTargetAtTime(r*m,ac.currentTime,1.2))}
+function chime(){tune();if(!ac||!sndOn)return;try{const t0=ac.currentTime+.05,o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=rootOf(cur)*CFG.bell;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+3.5);g.gain.linearRampToValueAtTime(0,t0+3.55);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+3.6)}catch(e){}}
+$("snd").onclick=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;const fl=ac.createBiquadFilter();fl.type="lowpass";fl.frequency.value=CFG.cut;fl.Q.value=.6;fl.connect(master);master.connect(ac.destination);
+  CFG.voice.forEach(([m,v,ty])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;g.gain.value=v;o.connect(g);g.connect(fl);o.start();oscs.push([o,m])});
+  const l=ac.createOscillator(),lg=ac.createGain(),bg=ac.createGain();l.frequency.value=.06;lg.gain.value=.25;bg.gain.value=.75;l.connect(lg);lg.connect(bg.gain);fl.disconnect();fl.connect(bg);bg.connect(master);l.start();tune()}
+ sndOn=!sndOn;if(sndOn)ac.resume();master.gain.setTargetAtTime(sndOn?.16:0,ac.currentTime,sndOn?1.2:.3);$("snd").setAttribute("aria-pressed",sndOn)}catch(e){$("snd").textContent="No sound"}};
+
+const start=S.findIndex(s=>s.id===location.hash.slice(1));
+go(start>=0?start:0,true);
+if(!reduce&&FREEZE===null&&start<0)setTimeout(()=>{if(cur===0&&!playing)setPlay(true)},2500);
+
+}
+</script>
+</body>
+</html>
