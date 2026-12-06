@@ -219,7 +219,7 @@ note:"On 24 May 1844 Samuel Morse tapped ‘What hath God wrought’ from Washin
 who:"Samuel Morse; Alfred Vail; Cyrus Field; William Thomson (Lord Kelvin); the cable ship Great Eastern; earlier telegraphs by Cooke and Wheatstone.",how:"Pulses of current, a code of long and short signals.",shift:"Information outran the fastest traveller for the first time.",drawn:"A cable across the ocean floor carrying dots and dashes."},
 {id:"phonograph",y:"1857–1877",t:"Sound in a groove",chip:"recorded",meta:"Paris · Menlo Park, New Jersey",c1:"Telegraph and telephone",c2:"Grooves in tinfoil",
 note:"In 1857 Édouard-Léon Scott de Martinville drew sound waves on soot-blackened paper, but he could not play them back. In 2008 researchers turned his tracings into sound and heard a voice singing ‘Au clair de la lune’ in 1860. In 1877, a year after Alexander Graham Bell's telephone, Thomas Edison recited ‘Mary had a little lamb’ into a horn and a needle cut the vibrations into tinfoil; turned back, the needle spoke. Voices could now outlive their speakers.",
-who:"Édouard-Léon Scott de Martinville; Thomas Edison; Emile Berliner, who made the flat disc.",how:"A diaphragm moves a needle that cuts the shape of a sound wave into a surface.",shift:"Sound became something that could be stored and copied.",drawn:"A record's spiral groove with the wiggle of sound, and its needle."},
+who:"Édouard-Léon Scott de Martinville; Thomas Edison; Emile Berliner, who made the flat disc.",how:"A diaphragm moves a needle that cuts the shape of a sound wave into a surface.",shift:"Sound became something that could be stored and copied.",drawn:"A cylinder phonograph with a horn, as Edison's later models had; the 1877 tinfoil machine had a mouthpiece instead."},
 {id:"radio",y:"1887–1901",t:"Waves without wires",chip:"debated",meta:"Karlsruhe · Poldhu, Cornwall · Signal Hill, Newfoundland",c1:"Radio, at the speed of light",c2:"Wax cylinders and discs",
 note:"In 1887 Heinrich Hertz made and detected the electromagnetic waves that James Clerk Maxwell had predicted. Guglielmo Marconi turned them into a business. On 12 December 1901 he reported hearing three faint clicks, the Morse letter S, sent from Cornwall to a receiver held up by a kite in Newfoundland, 3,500 kilometres away. Some doubt that he really heard it through the noise. Within a decade, ships carried radio; the Titanic's distress calls in 1912 brought rescue.",
 who:"Heinrich Hertz; Guglielmo Marconi; Jagadish Chandra Bose and Nikola Tesla, who did pioneering work on radio too.",how:"An oscillating current radiates waves; a tuned circuit far away picks them up.",shift:"Messages through the air, to anyone listening.",drawn:"A transmitting mast and a kite aerial across the sea."},
@@ -267,6 +267,11 @@ const T_WEB=Array.from({length:22},(_,k)=>{const z=1-2*(k+.5)/22,th=k*2.39996;re
 const T_NN=[4,6,6,6,3];
 function nnPos(l,i){const n=T_NN[l];return[-.85+l*.425,(i-(n-1)/2)*.22]}
 
+const PH={base:[-1.08,-.64,1.16,.16],cy:-.3,cr:.11,c0:-.88,c1:-.08,nk:[-.4,-.18],mo:[.38,.36]};
+function hornAx(){const dx=PH.mo[0]-PH.nk[0],dy=PH.mo[1]-PH.nk[1],L=Math.hypot(dx,dy);return[dx/L,dy/L,L]}
+function hornPt(t,side){const[ux,uy,L]=hornAx(),bend=.08*sin(PI*t),x=PH.nk[0]+ux*L*t-uy*bend,y=PH.nk[1]+uy*L*t+ux*bend,w=.018+.3*pow(t,2.4);return[x-uy*w*side,y+ux*w*side]}
+const PHONE={w:.56,h:1.12,r:.085};
+function webP(v){const ry=T*.12,x=v[0]*cos(ry)+v[2]*sin(ry),z=-v[0]*sin(ry)+v[2]*cos(ry);return[x*.72,v[1]*.6,z]}
 const SH={
 stone(f,a,b,c,d,o){const p=fr(T/3),hit=p<.25,hx=hit?.85-p/.25*.48:.37+(p-.25)*.64,hy=.25+(hit?0:(p-.25)*.3);
  if(f<.34){const q=at(T_CORE,a),r=sqrt(b);return set(o,q[0]*r*1.3-.1,q[1]*r*1.3,.14+.2*(1-r)*(.5+.5*sin(q[0]*30+q[1]*20)),11,1)}
@@ -364,13 +369,12 @@ telegraph(f,a,b,c,d,o){const sea=-.1,floorY=x=>-.55+.06*sin(x*3)+.15*(abs(x)>.75
  if(f<.86){const code=[1,0,1,1,0,1,1,1,0,0,1,0,1,1,1,0,1,0,0,1,1,0,1,1,1],s=fr(b-T*.08),k=floor(s*code.length*1.5)%code.length,x=-.95+s*1.9,dash=code[k],inside=fr(s*code.length*1.5)<(dash?.75:.35);return set(o,x,cab(x)+.0,inside?.85:0,8,1)}
  if(f<.9)return blob(o,-1.0,sea+.06,.02,a,b,.8,8,1);
  return bgT(a,b,c,d,o,.5)},
-phonograph(f,a,b,c,d,o){const rot=T*.6;
- if(f<.72){const s=a,t=s*TAU*14,r=.15+s*.5+.008*sin(t*7+H1(floor(s*14),1)*9)*(.5+.5*sin(s*40)),tt=t+rot;return set(o,cos(tt)*r,sin(tt)*r*.85,.32,c<.1?1:0,.6)}
- if(f<.78)return ring(o,0,0,.68,a,b,.01,.25,0,1);
- if(f<.82)return disc(o,0,0,.08,a,b,.5,7,1);
- if(f<.9)return seg(o,.95,.55,.42,.12,a,.55,1,0);
- if(f<.92)return blob(o,.42,.12,.015,a,b,.9,8,1);
- return bgT(a,b,c,d,o,.5)},
+phonograph(f,a,b,c,d,o){const[ux,uy]=hornAx(),ang=Math.atan2(uy,ux);
+ if(f<.5){const k=floor(c*5),q=fr(T*.32+k/5),r=.34+q*1.1,t=ang+(a-.5)*1.15;return set(o,PH.mo[0]+cos(t)*r-ux*.25,PH.mo[1]+sin(t)*r-uy*.25,.42*(1-q)*(1-abs(a-.5)*1.4),k%2?1:8,1)}
+ if(f<.6){const k=floor(a*26),x=PH.c0+fr(k/26+T*.25)*(PH.c1-PH.c0),y=PH.cy+(b-.5)*2*PH.cr*.9;return set(o,x+(y-PH.cy)*.15,y,.2*(1-abs(b-.5)*2),8,.6)}
+ if(f<.64)return blob(o,PH.nk[0],PH.cy+PH.cr+.01,.008,a,b,.9,8,.8);
+ if(f<.74){const t=a,p=hornPt(t,(b*2-1));return set(o,p[0],p[1],.04,1,1.2)}
+ return bgT(a,b,c,d,o,.4)},
 radio(f,a,b,c,d,o){const TX=-.9,TY=-.4,KX=.85,KY=.5;
  if(f<.22){const y=TY+a*.75,w=.08*(1-a)+.01;if(c<.6)return set(o,TX+(c<.3?-w:w),y,.45,0,.9);const yy=TY+fr(a*6)/6*.75+floor(a*6)/6*.75;return set(o,TX+(b-.5)*2*w,y,.25,0,.8)}
  if(f<.62){const k=floor(c*5),r=fr(T*.15+k/5)*2.2,t=(.0+a*.42)*PI-.0;return set(o,TX+cos(t)*r,TY+.75+sin(t)*r*.6,.35*(1-r/2.2),2,1)}
@@ -386,34 +390,27 @@ turing(f,a,b,c,d,o){const step=floor(T/1.2),ph=fr(T/1.2),shift=H1(step,1)<.5?-1:
  if(f<.96)return blob(o,0,.42,.025,a,b,.6+.4*(ph<.3?1:0),8,1);
  return bgT(a,b,c,d,o,.5)},
 transistor(f,a,b,c,d,o){
- if(f<.2)return box(o,-.45,-.5,.45,-.3,a,b,(a<.03||a>.97||b<.06||b>.94)?.55:.12,11,1);
- if(f<.32){const s=a*3,k=floor(s),t=fr(s),P=[[-.12,-.3],[0,.15],[.12,-.3],[-.12,-.3]];return set(o,P[k][0]+(P[k+1][0]-P[k][0])*t,P[k][1]+(P[k+1][1]-P[k][1])*t,.5,0,1)}
- if(f<.38){const side=c<.5?-1:1;return seg(o,side*.025,-.3,side*.11,-.05,a,.7,1,0)}
- if(f<.5){const side=c<.5?-1:1;return seg(o,side*.06,-.22,side*.4,.25,a,.35,0,0)}
- if(f<.54)return seg(o,0,-.5,0,-.75,a,.35,0,0);
- if(f<.74){const x=-1.25+a*.8;return set(o,x,.25+.04*sin(x*20-T*4),.55,2,.9)}
- if(f<.94){const x=.45+a*.8;return set(o,x,.25+.2*sin(x*20-T*4),.6,8,.9)}
+ if(f<.36){const x=-1.25+a*.78;return set(o,x,.25+.04*sin(x*20-T*4),.6,2,.9)}
+ if(f<.72){const x=.47+a*.8;return set(o,x,.25+.2*sin(x*20-T*4),.65,8,.9)}
+ if(f<.8){const s=fr(b+T*.6),side=c<.5?-1:1;return set(o,side*(.06+(.34)*(1-s)),-.22+(.47)*(1-s),.5*(1-s)+.2,side<0?2:8,.7)}
  return bgT(a,b,c,d,o,.4)},
-chip(f,a,b,c,d,o){const R=.55;
- if(f<.12){const s=a*4,k=floor(s),t=fr(s),P=[[-R,-R],[R,-R],[R,R],[-R,R],[-R,-R]];return set(o,P[k][0]+(P[k+1][0]-P[k][0])*t,P[k][1]+(P[k+1][1]-P[k][1])*t,.55,0,1)}
- if(f<.26){const side=floor(a*4),k=floor(b*12),u=-R+(k+.5)/12*2*R,P=[[u,-R-.06],[R+.06,u],[u,R+.06],[-R-.06,u]][side];return box(o,P[0]-.02,P[1]-.02,P[0]+.02,P[1]+.02,c,d,.6,1,.8)}
- if(f<.62){const k=floor(a*40),y0=-R+.05+H1(k,1)*(2*R-.1),x0=-R+.05+H1(k,2)*(R),x1=x0+.1+H1(k,3)*.5,y1=y0+(H1(k,4)-.5)*.4,s=b;let x,y;if(s<.5){x=x0+(x1-x0)*s*2;y=y0}else{x=x1;y=y0+(cl(y1,-R+.05,R-.05)-y0)*(s-.5)*2}const pulse=fr(s-T*.4+H1(k,5))<.08;return set(o,x,y,pulse?.9:.18,pulse?8:9,.7)}
- if(f<.8){const i=floor(a*6),j=floor(b*6),x=-R+.12+i*.19,y=-R+.12+j*.19;return box(o,x,y,x+.12,y+.12,c,d,.08,2,.8)}
- return bgT(a,b,c,d,o,.5)},
+chip(f,a,b,c,d,o){const R=.5;
+ if(f<.7){const k=floor(a*44),y0=-R+.05+H1(k,1)*(2*R-.1),x0=-R+.05+H1(k,2)*R,x1=min(R-.05,x0+.1+H1(k,3)*.5),y1=cl(y0+(H1(k,4)-.5)*.4,-R+.05,R-.05),s=b;let x,y;if(s<.5){x=x0+(x1-x0)*s*2;y=y0}else{x=x1;y=y0+(y1-y0)*(s-.5)*2}const pulse=fr(s-T*.4+H1(k,5))<.08;return set(o,x,y,pulse?.9:.16,pulse?8:9,.7)}
+ if(f<.86){const i=floor(a*6),j=floor(b*6),x=-R+.1+i*.135,y=-R+.1+j*.135;return box(o,x+.01,y+.01,x+.09,y+.09,c,d,.05,2,.7)}
+ return bgT(a,b,c,d,o,.4)},
 arpanet(f,a,b,c,d,o){const p=fr(T*.05),n=4+floor(p*8.99),ne=T_ARPE.filter(e=>e[0]<n&&e[1]<n);
  if(f<.3){const k=floor(a*T_ARPA.length),P=T_ARPA[k];return blob(o,P[0],P[1],.02,b,c,k<n?.85:0,k<4?8:9,1.1)}
  if(f<.72){const e=ne[floor(a*ne.length)],P1=T_ARPA[e[0]],P2=T_ARPA[e[1]];return seg(o,P1[0],P1[1],P2[0],P2[1],b,.18,2,0)}
  if(f<.9){const e=ne[floor(c*ne.length)],P1=T_ARPA[e[0]],P2=T_ARPA[e[1]],s=fr(T*.5+c*7);return blob(o,P1[0]+(P2[0]-P1[0])*s,P1[1]+(P2[1]-P1[1])*s,.012,a,b,.9,0,.8)}
  return bgT(a,b,c,d,o,.5)},
-web(f,a,b,c,d,o){const ry=T*.12,P=v=>{const x=v[0]*cos(ry)+v[2]*sin(ry),z=-v[0]*sin(ry)+v[2]*cos(ry);return[x*.7,v[1]*.6,z]};
- if(f<.45){const k=floor(a*22),q=P(T_WEB[k]),dp=.4+.6*(q[2]+1)/2;return box(o,q[0]-.045,q[1]-.06,q[0]+.045,q[1]+.06,b,c,(b<.08||b>.92||c<.06||c>.94?.5:fr(c*6)<.2&&b>.2&&b<.8?.25:.04)*dp,0,.7)}
- if(f<.88){const k=floor(a*30),i=floor(H1(k,1)*22),j=floor(H1(k,2)*22),q1=P(T_WEB[i]),q2=P(T_WEB[j]),lit=k===floor(T*.7)%30,s=b;return set(o,q1[0]+(q2[0]-q1[0])*s,q1[1]+(q2[1]-q1[1])*s,lit?.7:.07,lit?8:2,.7)}
+web(f,a,b,c,d,o){
+ if(f<.62){const k=floor(a*30),i=floor(H1(k,1)*22),j=floor(H1(k,2)*22),q1=webP(T_WEB[i]),q2=webP(T_WEB[j]),lit=k===floor(T*.7)%30,s=b,mv=fr(s-T*.5)<.06;return set(o,q1[0]+(q2[0]-q1[0])*s,q1[1]+(q2[1]-q1[1])*s,lit?.75:mv?.35:.06,lit?8:2,.7)}
+ if(f<.8){const k=floor(a*22),q=webP(T_WEB[k]);return blob(o,q[0],q[1],.07,b,c,.035*(1+q[2]),2,1.3)}
  return bgT(a,b,c,d,o,.5)},
-pocket(f,a,b,c,d,o){const W2=.2,H2=.4;
- if(f<.14){const s=a,per=2*(2*W2+2*H2),l=s*per;let x,y;if(l<2*W2){x=-W2+l;y=-H2}else if(l<2*W2+2*H2){x=W2;y=-H2+(l-2*W2)}else if(l<4*W2+2*H2){x=W2-(l-2*W2-2*H2);y=H2}else{x=-W2;y=H2-(l-4*W2-2*H2)}return set(o,x,y,.6,0,1)}
- if(f<.4){const i=floor(a*4),j=floor(b*6),x=-W2+.06+i*.095,y=H2-.1-j*.11;return box(o,x,y,x+.06,y+.06,c,d,.35,[2,9,1,3,5,8,11][(i+j*4)%7],.7)}
- if(f<.7){const k=floor(c*4),r=.45+fr(T*.25+k/4)*.9,t=a*TAU;return set(o,cos(t)*r*1.1,sin(t)*r*.8,.2*(1-fr(T*.25+k/4)),2,1)}
- if(f<.86){const k=floor(a*70),th=H1(k,1)*TAU,r=.8+H1(k,2)*.45;return blob(o,cos(th)*r*1.15,sin(th)*r*.75,.008,b,c,.3+.5*pow(.5+.5*sin(T*2+k),4),k%5?9:8,.8)}
+pocket(f,a,b,c,d,o){
+ if(f<.46){const k=floor(c*4),q=fr(T*.25+k/4),r=.95+q*.7,t=a*TAU;return set(o,cos(t)*r*1.05,sin(t)*r*.85,.22*(1-q),2,1)}
+ if(f<.7){const k=floor(a*80),th=H1(k,1)*TAU,r=1.1+H1(k,2)*.4;return blob(o,cos(th)*r*1.12,sin(th)*r*.8,.008,b,c,.3+.5*pow(.5+.5*sin(T*2+k),4),k%5?9:8,.8)}
+ if(f<.78){const t=a*TAU,r=sqrt(b);return set(o,cos(t)*r*.5,sin(t)*r*.9,.03,2,1.4)}
  return bgT(a,b,c,d,o,.4)},
 crispr(f,a,b,c,d,o){const rot=T*.8,cut=.15,p=fr(T*.08),open=p>.35&&p<.75?sin((p-.35)/.4*PI):0,newPiece=p>.55;
  if(f<.6){const strand=c<.5?0:1,x=-1.15+a*2.3,ph=x*7+rot+strand*PI,gap=abs(x-cut)<.08*open,y=.35*sin(ph)*.45;if(gap)return set(o,x,y,0,0,1);const front=cos(ph)>0;const ed=abs(x-cut)<.08&&newPiece;return set(o,x+(x>cut?open*.12:-open*.12)*0,y,front?.6:.18,ed?3:strand?2:9,1)}
@@ -431,6 +428,57 @@ now(f,a,b,c,d,o){const ry=T*.08;
  return bgT(a,b,c,d,o,.4)}
 };
 
+const INK={
+chip(g,px){
+ rr(g,-.68,-.68,1.36,1.36,.05);fil(g,"#0b1311");stk(g,"#3b4c45",1.2,px);
+ for(let side=0;side<4;side++)for(let k=0;k<12;k++){const u=-.58+(k+.5)/12*1.16,L=[[u,-.68,u,-.82],[.68,u,.82,u],[u,.68,u,.82],[-.68,u,-.82,u]][side];g.beginPath();g.moveTo(L[0],L[1]);g.lineTo(L[2],L[3]);g.lineCap="butt";stk(g,"#a9b6b0",3.4,px,2);g.lineCap="round"}
+ rr(g,-.52,-.52,1.04,1.04,.012);fil(g,"rgba(111,224,176,.05)");stk(g,"#6fe0b0",1.3,px,6);
+ for(let side=0;side<4;side++)for(let k=0;k<12;k++){const u=-.46+(k+.5)/12*.92,P=[[u,-.47],[.47,u],[u,.47],[-.47,u]][side],Q=[[-.58+(k+.5)/12*1.16,-.66],[.66,-.58+(k+.5)/12*1.16],[-.58+(k+.5)/12*1.16,.66],[-.66,-.58+(k+.5)/12*1.16]][side];
+  g.beginPath();g.moveTo(P[0],P[1]);g.quadraticCurveTo((P[0]+Q[0])/2+(side%2?0:.02),(P[1]+Q[1])/2+(side%2?.02:0),Q[0],Q[1]);stk(g,"rgba(232,181,99,.75)",.7,px);
+  g.fillStyle="#e8b563";g.fillRect(P[0]-.012,P[1]-.012,.024,.024)}},
+phonograph(g,px){const B=PH.base,t0=T;
+ rr(g,B[0],B[1],B[2],B[3],.02);fil(g,"#1a130b");stk(g,"#8a6a3a",1.3,px);
+ [[PH.c0-.04],[PH.c1+.04]].forEach(([x])=>{pl(g,[[x,B[1]+B[3]],[x,PH.cy]]);stk(g,"#8a6a3a",2.2,px)});
+ const gr=g.createLinearGradient(0,PH.cy-PH.cr,0,PH.cy+PH.cr);gr.addColorStop(0,"#3a2a14");gr.addColorStop(.55,"#9a7a45");gr.addColorStop(1,"#2a1d0d");
+ rr(g,PH.c0,PH.cy-PH.cr,PH.c1-PH.c0,PH.cr*2,.015);fil(g,gr);stk(g,"#d9b77a",1.1,px);
+ g.save();rr(g,PH.c0,PH.cy-PH.cr,PH.c1-PH.c0,PH.cr*2,.015);g.clip();for(let k=0;k<30;k++){const x=PH.c0+fr(k/30+t0*.25)*(PH.c1-PH.c0+.1)-.05;pl(g,[[x-.02,PH.cy-PH.cr],[x+.02,PH.cy+PH.cr]]);stk(g,"rgba(255,226,170,.22)",.6,px)}g.restore();
+ const cr=-t0*2,hx=PH.c0-.1;g.beginPath();g.arc(hx,PH.cy,.075,0,TAU);stk(g,"#d9b77a",1.4,px);pl(g,[[hx,PH.cy],[hx+cos(cr)*.075,PH.cy+sin(cr)*.075]]);stk(g,"#d9b77a",1.6,px);g.beginPath();g.arc(hx+cos(cr)*.075,PH.cy+sin(cr)*.075,.014,0,TAU);fil(g,"#e9c27a");
+ rr(g,PH.nk[0]-.05,PH.cy+PH.cr,.1,.05,.01);fil(g,"#2a2116");stk(g,"#d9b77a",1.1,px);
+ const L=[],R=[];for(let i=0;i<=40;i++){const t=i/40;L.push(hornPt(t,1));R.push(hornPt(t,-1))}
+ const hg=g.createLinearGradient(PH.nk[0],PH.nk[1],PH.mo[0],PH.mo[1]);hg.addColorStop(0,"rgba(233,184,106,.35)");hg.addColorStop(1,"rgba(233,184,106,.08)");
+ pl(g,L.concat(R.reverse()),true);fil(g,hg);pl(g,L);stk(g,"#e9b86a",1.4,px,6);pl(g,R);stk(g,"#e9b86a",1.4,px,6);
+ const[ux,uy]=hornAx(),m=hornPt(1,0),w=.018+.3;g.beginPath();g.ellipse(m[0],m[1],.07,w,Math.atan2(uy,ux),0,TAU);fil(g,"rgba(20,14,6,.85)");stk(g,"#f0c983",1.6,px,8);
+ pl(g,[[PH.nk[0],PH.cy+PH.cr+.05],[PH.nk[0],PH.nk[1]]]);stk(g,"#d9b77a",2,px)},
+pocket(g,px){g.scale(1.35,1.35);const W=PHONE.w,H=PHONE.h,R=PHONE.r,x0=-W/2,y0=-H/2;
+ rr(g,x0,y0,W,H,R);fil(g,"#0a100e");stk(g,"#cfd9d4",1.8,px,6);
+ [[-1,.22,.3],[-1,.1,.18],[1,.12,.28]].forEach(([s,a,b])=>{pl(g,[[s*(W/2+.008),a],[s*(W/2+.008),b]]);g.lineCap="butt";stk(g,"#aab5b0",3,px);g.lineCap="round"});
+ const sg=g.createLinearGradient(0,y0,0,-y0);sg.addColorStop(0,"#06201b");sg.addColorStop(1,"#0f3b33");rr(g,x0+.022,y0+.022,W-.044,H-.044,R-.02);fil(g,sg);
+ rr(g,-.07,H/2-.075,.14,.036,.018);fil(g,"#000");
+ const C=["#ff6b5a","#ffb347","#ffe36a","#6fe08a","#4fd1c5","#5b8cff","#9a6bff","#e07bd0","#7fd6ff","#ececec","#f2734a","#6fe0b0"];
+ for(let j=0;j<5;j++)for(let i=0;i<4;i++){const s=.09,x=-.2+i*.115-s/2+.0025,y=.32-j*.13-s/2;rr(g,x,y,s,s,.024);fil(g,C[(i*5+j*3)%12]);g.globalAlpha*=.9;rr(g,x+.022,y+.022,s-.044,s-.044,.01);fil(g,"rgba(255,255,255,.35)");g.globalAlpha/=.9}
+ rr(g,-.235,y0+.05,.47,.13,.045);fil(g,"rgba(255,255,255,.1)");
+ for(let i=0;i<4;i++){const s=.09;rr(g,-.2+i*.115-s/2+.0025,y0+.07,s,s,.024);fil(g,C[(i*7+2)%12])}
+ pl(g,[[-.08,y0+.03],[.08,y0+.03]]);stk(g,"rgba(255,255,255,.6)",1.4,px);
+ const bt=floor(T/4)%3,pa=fr(T/4);if(pa<.6){const a=min(1,pa*8)*min(1,(.6-pa)*8);g.save();g.globalAlpha*=a;rr(g,-.24,.36-.0,.48,.1,.03);fil(g,"rgba(30,50,46,.95)");stk(g,"rgba(111,224,176,.6)",.8,px);rr(g,-.22,.38,.06,.06,.015);fil(g,C[bt*3]);pl(g,[[-.14,.42],[.16,.42]]);stk(g,"rgba(255,255,255,.7)",1.6,px);pl(g,[[-.14,.395],[.06,.395]]);stk(g,"rgba(255,255,255,.4)",1.4,px);g.restore()}},
+web(g,px){const L=T_WEB.map((v,k)=>{const q=webP(v);return[q[0],q[1],q[2],k]}).sort((p,q)=>p[2]-q[2]),lit=floor(T*.7)%30,li=floor(H1(lit,1)*22),lj=floor(H1(lit,2)*22),C=["#ff6b5a","#ffb347","#6fe08a","#5b8cff","#9a6bff","#e07bd0","#7fd6ff"];
+ for(const[x,y,z,k]of L){const dp=(z+1)/2,s=.7+.45*dp,w=.12*s,h=.16*s,hot=k===li||k===lj;g.globalAlpha*=(.35+.65*dp);
+  rr(g,x-w/2,y-h/2,w,h,.008*s);fil(g,"#0b1714");stk(g,hot?"#ffe36a":"#6fe0b0",hot?1.6:1,px,hot?10:3);
+  rr(g,x-w/2,y+h/2-.028*s,w,.028*s,[.008*s,.008*s,0,0]);fil(g,C[k%7]);
+  for(let r=0;r<4;r++){const yy=y+h/2-.05*s-r*.026*s,ww=w*(r===3?.45:.75)*(.8+.2*H1(k,r));pl(g,[[x-w/2+.012*s,yy],[x-w/2+.012*s+ww*.85,yy]]);stk(g,"rgba(220,235,228,.55)",1,px)}
+  g.beginPath();g.arc(x+w/2-.022*s,y-h/2+.02*s,.008*s,0,TAU);fil(g,hot?"#ffe36a":"#5b8cff");
+  g.globalAlpha/=(.35+.65*dp)}},
+transistor(g,px){
+ rr(g,-.48,-.55,.96,.25,.02);const gg=g.createLinearGradient(0,-.55,0,-.3);gg.addColorStop(0,"#1b2622");gg.addColorStop(1,"#3a4a44");fil(g,gg);stk(g,"#9fb3ab",1.2,px);
+ pl(g,[[-.14,-.3],[0,.16],[.14,-.3]],true);fil(g,"rgba(190,220,255,.1)");stk(g,"#e8f2ff",1.4,px,4);
+ pl(g,[[-.14,-.3],[-.012,.1]]);stk(g,"#e8b563",2.2,px,6);pl(g,[[.14,-.3],[.012,.1]]);stk(g,"#e8b563",2.2,px,6);
+ pl(g,[[-.03,-.3],[-.03,-.33]]);stk(g,"#ffe36a",3,px,8);pl(g,[[.03,-.3],[.03,-.33]]);stk(g,"#ffe36a",3,px,8);
+ pl(g,[[0,.16],[0,.36]]);stk(g,"#cfd9d4",1.6,px);
+ pl(g,[[-.4,.25],[-.47,.25]]);stk(g,"#7fd6ff",1.2,px);pl(g,[[-.4,.25],[-.08,-.18]]);stk(g,"#cfd9d4",1.2,px);
+ pl(g,[[.4,.25],[.47,.25]]);stk(g,"#ffe36a",1.2,px);pl(g,[[.4,.25],[.08,-.18]]);stk(g,"#cfd9d4",1.2,px);
+ pl(g,[[0,-.55],[0,-.75]]);stk(g,"#cfd9d4",1.6,px);
+ for(const[x,y,c]of[[-.4,.25,"#7fd6ff"],[.4,.25,"#ffe36a"],[0,-.75,"#cfd9d4"]]){g.beginPath();g.arc(x,y,.018,0,TAU);fil(g,c)}}
+};
+
 
 /* ---------- layout ---------- */
 const hud=document.querySelector(".hud");
@@ -440,11 +488,20 @@ function layout(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight
  if(!u||u===1){u=tu;cx=tcx;cy=tcy}fitTicks()}
 function fitTicks(){let right=-1e9;document.querySelectorAll(".ticks i").forEach(t=>{t.classList.remove("hide");const l=t.offsetLeft,w=t.offsetWidth;if(l<right+10)t.classList.add("hide");else right=l+w})}
 
+/* ---------- ink: crisp lines and fills under the particles, in scene units (y up) ---------- */
+let inkPrev=null,inkPA=0,inkCA=0;
+function ink(id,al){const f=INK[id];if(!f||al<=.004)return;ctx.save();ctx.setTransform(DPR*u,0,0,-DPR*u,DPR*cx,DPR*cy);ctx.globalAlpha=al;ctx.globalCompositeOperation="source-over";ctx.lineCap="round";ctx.lineJoin="round";f(ctx,1/u);ctx.restore()}
+function pl(g,P,closed){g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);if(closed)g.closePath()}
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
+function stk(g,col,w,px,glow){g.strokeStyle=col;g.lineWidth=w*px;g.shadowColor=col;g.shadowBlur=glow||0;g.stroke();g.shadowBlur=0}
+function fil(g,col){g.fillStyle=col;g.fill()}
+
 /* ---------- frame ---------- */
 let cur=0,since=0,last=performance.now();const o={x:0,y:0,b:0,c:0,s:1};
 function frame(now){if(!W){requestAnimationFrame(frame);return}const dt=Math.min(.05,(now-last)/1000);last=now;T=FREEZE!==null?FREEZE:T+dt*(reduce?.3:1);since+=dt;
  u+=(tu-u)*.06;cx+=(tcx-cx)*.06;cy+=(tcy-cy)*.06;AX=W/2/u+.05;AY=Math.max(cy,H-cy)/u+.05;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.fillStyle=CFG.fade;ctx.fillRect(0,0,W,H);
+ inkCA=Math.min(1,inkCA+(since>.3?dt*1.1:0));inkPA=Math.max(0,inkPA-dt*2.5);ink(inkPrev,inkPA);ink(S[cur].id,inkCA*inkCA*(3-2*inkCA));
  ctx.globalCompositeOperation="lighter";const fn=SH[S[cur].id],boost=Math.min(.3,since*.08),base=Math.max(2.2,Math.min(4.2,u/80));
  for(let i=0;i<N;i++){fn((i+.5)/N,A[i],B[i],C[i],D[i],o);const k=K[i]+boost;PX[i]+=(o.x-PX[i])*k;PY[i]+=(o.y-PY[i])*k;PB[i]+=(o.b-PB[i])*.07;PS[i]+=(o.s-PS[i])*.07;
   if(abs(o.x-PX[i])+abs(o.y-PY[i])<.2)PC[i]=o.c;if(PB[i]<.012)continue;
@@ -471,7 +528,7 @@ function show(i){const s=S[i];
  const era=ERAS.filter(e=>e[0]<=i).pop()[0];document.querySelectorAll(".ticks i").forEach(t=>t.classList.toggle("on",+t.dataset.i===era));
  document.querySelectorAll("#cast a").forEach(a=>a.classList.toggle("on",+a.dataset.i===i));
  document.title=CFG.title+" — "+s.t}
-function go(i,fromHash){i=Math.max(0,Math.min(LAST,i));if(i===cur&&swapT)return;const first=!swapT;cur=i;since=0;rng.value=i;
+function go(i,fromHash){i=Math.max(0,Math.min(LAST,i));if(i===cur&&swapT)return;const first=!swapT;if(!first&&i!==cur){inkPrev=S[cur].id;inkPA=inkCA;inkCA=0}cur=i;since=0;rng.value=i;
  if(!fromHash&&location.hash.slice(1)!==S[i].id)try{history.replaceState(null,"","#"+S[i].id)}catch(e){location.hash=S[i].id}
  chime();clearTimeout(swapT);if(first){show(i);swapT=1;return}read.classList.add("out");swapT=setTimeout(()=>{show(cur);read.classList.remove("out")},480);playClock=0}
 rng.addEventListener("input",()=>go(+rng.value));
