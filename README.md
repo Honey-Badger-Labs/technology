@@ -18,3 +18,7 @@ A single static page with no build step: open `index.html` in a browser, or serv
 - Each stage has its own link, e.g. `#alphabet`, `#turing`, `#now`
 
 A companion to Astronomy, Religion and Engineering. Made with AI (Claude), under human direction; the last stage says so on the page.
+
+## Licence
+
+Code: PolyForm Noncommercial 1.0.0 ([LICENSE](LICENSE)). Text and content: all rights reserved ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)).
